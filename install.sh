@@ -102,7 +102,7 @@ port_pkgs() {  # port
         unix) echo "pkg-config libsdl2-dev libffi-dev" ;;
         esp32) echo "ninja-build python3-venv libusb-1.0-0" ;;
         rp2) echo "gcc-arm-none-eabi libnewlib-arm-none-eabi" ;;
-        windows) echo "gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64 libtool libltdl-dev autoconf automake" ;;
+        windows) echo "gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64 libtool libltdl-dev autoconf automake libgmp-dev libmpfr-dev libmpc-dev" ;;
         webassembly) echo "nodejs" ;;
         *) return 1 ;;
     esac
@@ -145,6 +145,13 @@ pkg_present() {  # package
         # come apart from libtoolize: libltdl-dev on Debian.
         libltdl-dev) [ -f "$(aclocal --print-ac-dir 2>/dev/null || echo /usr/share/aclocal)/ltdl.m4" ] ;;
         autoconf) have autoreconf ;;
+        # GCC's plugin headers, which MicroPython's checks plugin builds against, include these.
+        libgmp-dev|libmpfr-dev|libmpc-dev)
+            h=gmp.h; [ "$1" = libmpfr-dev ] && h=mpfr.h; [ "$1" = libmpc-dev ] && h=mpc.h
+            for d in /usr/include /usr/include/*-linux-gnu /usr/local/include; do
+                [ -e "$d/$h" ] && return 0
+            done
+            return 1 ;;
         nodejs) have node ;;
         *) have "$1" ;;
     esac
