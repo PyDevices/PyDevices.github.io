@@ -97,7 +97,7 @@ class FtpScopeHero:
         # 2. Header Bar
         display.fill_rect(0, 0, w, 28, _color("#0F172A"))
         pygraphics.hline(display, 0, 28, w, _color("#1E293B"))
-        _text(display, "MPFTP SERIAL REPL", 10, 18, "#94A3B8")
+        _text(display, "MCUCTL SERIAL REPL", 10, 18, "#94A3B8")
         _text(display, "USB CDC / 115k", w - 10, 18, "#10B981", "right")
 
         # 3. Virtual Remote File Bar (x: 12, y: 36, w: 216, h: 48)
