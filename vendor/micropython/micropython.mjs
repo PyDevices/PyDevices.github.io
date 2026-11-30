@@ -4465,7 +4465,12 @@ var findStringEnd = (heapOrArray, idx, maxBytesToRead, ignoreNul) => {
   var omnipython_open_microphone = async () => {
           const state = omnipython_state;
           const id = state.route.in;
-          const stream = await navigator.mediaDevices.getUserMedia({audio: id ? {deviceId: {exact: id}} : true});
+          // The signal as the microphone gives it, as a board's would: a
+          // browser's voice-call processing takes the page's own sound back
+          // out of the input (an instrument through effects comes and goes as
+          // the output plays), gates quiet passages and rides the level.
+          const raw = {echoCancellation:false, noiseSuppression:false, autoGainControl:false};
+          const stream = await navigator.mediaDevices.getUserMedia({audio: id ? {deviceId: {exact: id}, ...raw} : raw});
           if (state.mediaNode) { try { state.mediaNode.disconnect(); } catch (_) {} }
           if (state.mediaStream) { for (const track of state.mediaStream.getTracks()) track.stop(); }
           state.mediaStream = stream;
@@ -6642,6 +6647,28 @@ function invoke_v(index) {
   }
 }
 
+function invoke_iii(index,a1,a2) {
+  var sp = stackSave();
+  try {
+    return dynCall_iii(index,a1,a2);
+  } catch(e) {
+    stackRestore(sp);
+    if (!(e instanceof EmscriptenEH)) throw e;
+    _setThrew(1, 0);
+  }
+}
+
+function invoke_vi(index,a1) {
+  var sp = stackSave();
+  try {
+    dynCall_vi(index,a1);
+  } catch(e) {
+    stackRestore(sp);
+    if (!(e instanceof EmscriptenEH)) throw e;
+    _setThrew(1, 0);
+  }
+}
+
 function invoke_vii(index,a1,a2) {
   var sp = stackSave();
   try {
@@ -6675,32 +6702,10 @@ function invoke_viii(index,a1,a2,a3) {
   }
 }
 
-function invoke_vi(index,a1) {
-  var sp = stackSave();
-  try {
-    dynCall_vi(index,a1);
-  } catch(e) {
-    stackRestore(sp);
-    if (!(e instanceof EmscriptenEH)) throw e;
-    _setThrew(1, 0);
-  }
-}
-
 function invoke_iiiiii(index,a1,a2,a3,a4,a5) {
   var sp = stackSave();
   try {
     return dynCall_iiiiii(index,a1,a2,a3,a4,a5);
-  } catch(e) {
-    stackRestore(sp);
-    if (!(e instanceof EmscriptenEH)) throw e;
-    _setThrew(1, 0);
-  }
-}
-
-function invoke_iii(index,a1,a2) {
-  var sp = stackSave();
-  try {
-    return dynCall_iii(index,a1,a2);
   } catch(e) {
     stackRestore(sp);
     if (!(e instanceof EmscriptenEH)) throw e;
