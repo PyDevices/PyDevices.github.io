@@ -3,7 +3,7 @@
 <head>
   <!-- PYDEVICES-HEAD-TAGS: START -->
   <title>lvgl-micropython (moved) — OmniPython</title>
-  <meta name="description" content="Moved to omnipython-lvgl as its MicroPython port: build it into your firmware from the same repository that holds the generator. Your code doesn't change. The old repository is archived.">
+  <meta name="description" content="Moved to omnipython-lvgl as its MicroPython port: build it into your firmware from the same repository that holds the generator. Your code doesn't change.">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/assets/img/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap">
@@ -32,7 +32,7 @@
       </div>
       <h1>lvgl-micropython has moved into omnipython-lvgl.</h1>
     </div>
-    <p><code>lvgl-micropython</code> Moved to omnipython-lvgl as its MicroPython port: build it into your firmware from the same repository that holds the generator. Your code doesn't change. The old repository is archived.</p>
+    <p><code>lvgl-micropython</code> Moved to omnipython-lvgl as its MicroPython port: build it into your firmware from the same repository that holds the generator. Your code doesn't change.</p>
     <div class="cta">
       <a class="btn primary" href="https://github.com/PyDevices/omnipython-lvgl">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5s-1.1-.3-3.5 1.3a12 12 0 0 0-6 0C6.6 1.7 5.5 2 5.5 2a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 4 9c0 5 3 6.2 6 6.5a3.4 3.4 0 0 0-1 2.6V22"/></svg>
@@ -40,7 +40,7 @@
       </a>
       <a class="btn" style="border-color: var(--tier-3-blue); color: var(--tier-3-blue);" href="https://github.com/PyDevices/omnipython-lvgl/blob/main/docs/guides/build-micropython-firmware-with-lvgl.md">Build MicroPython with LVGL</a>
       <a class="btn" style="border-color: var(--tier-3-blue); color: var(--tier-3-blue);" href="https://github.com/PyDevices/omnipython-lvgl/blob/main/docs/get-started/install.md">Install</a>
-      <a class="btn" style="border-color: var(--tier-3-blue); color: var(--tier-3-blue);" href="https://github.com/PyDevices/lvgl-micropython">Archived repo</a>
+      <a class="btn" style="border-color: var(--tier-3-blue); color: var(--tier-3-blue);" href="https://omnipython.org/">OmniPython</a>
     </div>
   </section>
   <!-- PYDEVICES-ABOVE-THE-FOLD: END -->
@@ -51,15 +51,12 @@
       <span class="hint">MicroPython 1.29, one manifest line</span>
     </div>
     <div class="spec-block">
-      <pre><code>git clone https://github.com/PyDevices/lvgl-micropython
-git clone https://github.com/PyDevices/lvgl-bindings
-git -C lvgl-bindings checkout "$(cat lvgl-micropython/LVGL_BINDINGS_COMMIT)"
-git -C lvgl-bindings submodule update --init lvgl
+      <pre><code>git clone --recurse-submodules --shallow-submodules https://github.com/PyDevices/omnipython-lvgl
 
 # then add one line to the manifest your build already uses
-include("/path/to/lvgl-micropython/manifest.py")</code></pre>
+include("/path/to/omnipython-lvgl/ports/micropython/manifest.py")</code></pre>
     </div>
-    <p class="prose" style="margin-top: 14px;">The binding is generated and committed in lvgl-bindings, so there is nothing to generate; the build stops if that checkout does not match the pin. The include brings in the <code>lvgl</code> module and freezes <code>fs_driver</code>; <code>display_driver</code>, which wires LVGL to a board, comes with <a href="/omnipython/">OmniPython</a>. Builds older than 1.29 and your own <code>FROZEN_MANIFEST</code> are in the <a href="https://github.com/PyDevices/lvgl-micropython#build">README</a>; <a href="/omnipython-builds/">omnipython-builds</a> has an <code>lvgl.py</code> preset that adds displayif.</p>
+    <p class="prose" style="margin-top: 14px;">The binding is generated and committed, so there is nothing to generate. The include brings in the <code>lvgl</code> module and freezes <code>fs_driver</code>; <code>display_driver</code>, which wires LVGL to a board, comes with <a href="/omnipython/">OmniPython</a>. The <a href="https://github.com/PyDevices/omnipython-lvgl/blob/main/docs/guides/build-micropython-firmware-with-lvgl.md">build guide</a> covers your own <code>FROZEN_MANIFEST</code>.</p>
     <div class="section-head" style="margin-top: 36px;">
       <h2>Try this first</h2>
       <span class="hint">A button on a board that has OmniPython and a board_config</span>
@@ -76,12 +73,12 @@ label.set_text("Hello MicroPython LVGL!")</code></pre>
     </div>
     <div class="section-head" style="margin-top: 36px;">
       <h2>Read more</h2>
-      <span class="hint">Depth lives in the repository</span>
+      <span class="hint">Depth lives in omnipython-lvgl</span>
     </div>
     <div class="spec-block">
       <div class="spec-grid">
         <div class="spec-item tier-3">
-          <h4><a href="https://github.com/PyDevices/lvgl-micropython/blob/main/docs/newcomers.md">Newcomer's guide</a></h4>
+          <h4><a href="https://github.com/PyDevices/omnipython-lvgl/blob/main/docs/how-it-works/micropython-port.md">Newcomer's guide</a></h4>
           <p>The generated-bindings boundary, the runtime entry point, and the MicroPython integration map.</p>
         </div>
         <div class="spec-item tier-3">

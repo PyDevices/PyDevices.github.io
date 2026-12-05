@@ -3,7 +3,7 @@
 <head>
   <!-- PYDEVICES-HEAD-TAGS: START -->
   <title>lvgl-circuitpython (moved) — OmniPython</title>
-  <meta name="description" content="Moved to omnipython-lvgl as its CircuitPython port: build it into your firmware from the same repository that holds the generator. Your code doesn't change. The old repository is archived.">
+  <meta name="description" content="Moved to omnipython-lvgl as its CircuitPython port: build it into your firmware from the same repository that holds the generator. Your code doesn't change.">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/assets/img/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap">
@@ -32,7 +32,7 @@
       </div>
       <h1>lvgl-circuitpython has moved into omnipython-lvgl.</h1>
     </div>
-    <p><code>lvgl-circuitpython</code> Moved to omnipython-lvgl as its CircuitPython port: build it into your firmware from the same repository that holds the generator. Your code doesn't change. The old repository is archived.</p>
+    <p><code>lvgl-circuitpython</code> Moved to omnipython-lvgl as its CircuitPython port: build it into your firmware from the same repository that holds the generator. Your code doesn't change.</p>
     <div class="cta">
       <a class="btn primary" href="https://github.com/PyDevices/omnipython-lvgl">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5s-1.1-.3-3.5 1.3a12 12 0 0 0-6 0C6.6 1.7 5.5 2 5.5 2a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 4 9c0 5 3 6.2 6 6.5a3.4 3.4 0 0 0-1 2.6V22"/></svg>
@@ -40,7 +40,7 @@
       </a>
       <a class="btn" style="border-color: var(--tier-3-blue); color: var(--tier-3-blue);" href="https://github.com/PyDevices/omnipython-lvgl/blob/main/docs/guides/build-circuitpython-firmware-with-lvgl.md">Build CircuitPython with LVGL</a>
       <a class="btn" style="border-color: var(--tier-3-blue); color: var(--tier-3-blue);" href="https://github.com/PyDevices/omnipython-lvgl/blob/main/docs/get-started/install.md">Install</a>
-      <a class="btn" style="border-color: var(--tier-3-blue); color: var(--tier-3-blue);" href="https://github.com/PyDevices/lvgl-circuitpython">Archived repo</a>
+      <a class="btn" style="border-color: var(--tier-3-blue); color: var(--tier-3-blue);" href="https://omnipython.org/">OmniPython</a>
     </div>
   </section>
   <!-- PYDEVICES-ABOVE-THE-FOLD: END -->
@@ -51,28 +51,20 @@
     </div>
 
     <div class="spec-block">
-      <pre><code># From a omnipython-builds checkout, with lvgl-circuitpython beside it.
-# build.py fetches CircuitPython and builds this repo into it as a user C module:
-./build.py --interpreter circuitpython --port unix \
-    --modules /path/to/lvgl-circuitpython
-
-# For a board, name CircuitPython's port and board:
-./build.py --interpreter circuitpython --port espressif \
-    --board &lt;board&gt; --modules /path/to/lvgl-circuitpython CIRCUITPY_GIFIO=0</code></pre>
-      <p>The <a href="https://github.com/PyDevices/lvgl-circuitpython/blob/main/docs/build-and-flash.md">build and flash notes</a> have the full Adafruit Qualia S3 command, with its larger app partition.</p>
+      <p>The <a href="https://github.com/PyDevices/omnipython-lvgl/blob/main/docs/guides/build-circuitpython-firmware-with-lvgl.md">build guide</a> has the commands, and the <a href="https://github.com/PyDevices/omnipython-lvgl/blob/main/docs/guides/flash-lvgl-circuitpython-on-a-qualia.md">Qualia S3 guide</a> has the full flash, with its larger app partition.</p>
     </div>
     <div class="section-head" style="margin-top: 36px;">
       <h2>Read more</h2>
-      <span class="hint">Depth lives in the repository</span>
+      <span class="hint">Depth lives in omnipython-lvgl</span>
     </div>
     <div class="spec-block">
       <div class="spec-grid">
         <div class="spec-item tier-3">
-          <h4><a href="https://github.com/PyDevices/lvgl-circuitpython/blob/main/docs/newcomers.md">Newcomer's guide</a></h4>
+          <h4><a href="https://github.com/PyDevices/omnipython-lvgl/blob/main/docs/how-it-works/circuitpython-port.md">Newcomer's guide</a></h4>
           <p>The firmware entry point, the generated-bindings boundary, and the integration map.</p>
         </div>
         <div class="spec-item tier-3">
-          <h4><a href="https://github.com/PyDevices/lvgl-circuitpython#first-time-setup">First-time setup</a></h4>
+          <h4><a href="https://github.com/PyDevices/omnipython-lvgl/blob/main/docs/guides/build-circuitpython-firmware-with-lvgl.md">First-time setup</a></h4>
           <p>The CircuitPython release to clone, the toolchain it needs, and generating the binding.</p>
         </div>
         <div class="spec-item tier-3">
