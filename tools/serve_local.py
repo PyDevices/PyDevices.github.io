@@ -5,8 +5,8 @@
 
 """Serve the local PyDevices Pages workspace on one origin.
 
-The organization portal is the default document root.  Pages sites published
-by sibling repositories are mounted at their production URL prefixes.  A
+The organization portal is the default document root.  The gallery, published
+from a sibling repository, is mounted at its production URL prefix.  A
 mounted request first checks the repository's editable ``.site`` tree, then
 falls back to the complete static tree stored on ``origin/gh-pages``.
 
@@ -30,7 +30,6 @@ from urllib.parse import unquote, urlsplit
 PORTAL_ROOT = Path(__file__).resolve().parent.parent
 WORKSPACE_ROOT = PORTAL_ROOT.parent
 MOUNTS = {
-    "mip": WORKSPACE_ROOT / "mip",
     "gallery": WORKSPACE_ROOT / "gallery",
 }
 
@@ -106,7 +105,6 @@ def main() -> None:
     server = ThreadingHTTPServer((args.bind, args.port), handler)
     print(f"Serving the sibling checkouts at http://{args.bind}:{server.server_port}/")
     print("  /                    -> PyDevices.github.io")
-    print("  /mip/                -> mip/.site + origin/gh-pages")
     print("  /gallery/            -> gallery/.site + origin/gh-pages")
     try:
         server.serve_forever()

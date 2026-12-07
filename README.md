@@ -24,11 +24,10 @@ It prints:
 ```
 Serving the sibling checkouts at http://127.0.0.1:8000/
   /                    -> PyDevices.github.io
-  /mip/                -> mip/.site + origin/gh-pages
   /gallery/            -> gallery/.site + origin/gh-pages
 ```
 
-Open <http://127.0.0.1:8000/> and you get the page in the image above, with the clock running. The `/mip/` and `/gallery/` addresses work when a clone of `mip` or `gallery` sits beside this one.
+Open <http://127.0.0.1:8000/> and you get the page in the image above, with the clock running. The `/gallery/` address works when a clone of `gallery` sits beside this one.
 
 [Docs](docs/index.md) | [Roadmap](ROADMAP.md) | [Contributing](CONTRIBUTING.md)
 
