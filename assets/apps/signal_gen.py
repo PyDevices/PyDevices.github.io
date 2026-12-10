@@ -23,11 +23,9 @@ env_set("OMNIPYTHON_WIDTH", "480")
 env_set("OMNIPYTHON_HEIGHT", "480")
 
 from appdev import lvgl
-lvgl.start()  # wires LVGL display/input into the app
+app = lvgl.start()  # wires LVGL display/input into the app
 import lvgl as lv
 from board_config import display_drv
-from appdev import lvgl
-app = lvgl.start()
 import board_config
 import synthio
 import ulab.numpy as np
