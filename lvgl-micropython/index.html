@@ -56,14 +56,16 @@
 # then add one line to the manifest your build already uses
 include("/path/to/omnipython-lvgl/ports/micropython/manifest.py")</code></pre>
     </div>
-    <p class="prose" style="margin-top: 14px;">The binding is generated and committed, so there is nothing to generate. The include brings in the <code>lvgl</code> module and freezes <code>fs_driver</code>; <code>display_driver</code>, which wires LVGL to a board, comes with <a href="/omnipython/">OmniPython</a>. The <a href="https://github.com/PyDevices/omnipython-lvgl/blob/main/docs/guides/build-micropython-firmware-with-lvgl.md">build guide</a> covers your own <code>FROZEN_MANIFEST</code>.</p>
+    <p class="prose" style="margin-top: 14px;">The binding is generated and committed, so there is nothing to generate. The include brings in the <code>lvgl</code> module and freezes <code>fs_driver</code>; <code>appdev.lvgl</code>, which wires LVGL to a board, comes with <a href="/omnipython/">OmniPython</a>. The <a href="https://github.com/PyDevices/omnipython-lvgl/blob/main/docs/guides/build-micropython-firmware-with-lvgl.md">build guide</a> covers your own <code>FROZEN_MANIFEST</code>.</p>
     <div class="section-head" style="margin-top: 36px;">
       <h2>Try this first</h2>
       <span class="hint">A button on a board that has OmniPython and a board_config</span>
     </div>
     <div class="spec-block">
-      <pre><code>import display_driver  # sets up the display, input and a timer
-import lvgl as lv
+      <pre><code>import lvgl as lv
+from appdev import lvgl
+
+lvgl.start()  # sets up the display, input and a timer
 
 scr = lv.screen_active()
 btn = lv.button(scr)
@@ -91,7 +93,7 @@ label.set_text("Hello MicroPython LVGL!")</code></pre>
         </div>
         <div class="spec-item tier-3">
           <h4><a href="/omnipython/">OmniPython</a></h4>
-          <p><code>display_driver</code>, and the <code>board_config</code> it reads.</p>
+          <p><code>appdev.lvgl</code>, and the <code>board_config</code> it reads.</p>
         </div>
       </div>
     </div>
