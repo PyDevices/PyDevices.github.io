@@ -22,10 +22,12 @@ from boarddev import env_set
 env_set("OMNIPYTHON_WIDTH", "480")
 env_set("OMNIPYTHON_HEIGHT", "480")
 
-import display_driver  # wires LVGL display/input into the app
+from appdev import lvgl
+lvgl.start()  # wires LVGL display/input into the app
 import lvgl as lv
 from board_config import display_drv
-from display_driver import app
+from appdev import lvgl
+app = lvgl.start()
 import board_config
 import synthio
 import ulab.numpy as np
@@ -422,9 +424,9 @@ class SignalGenHero:
     def _bind_events(self):
         # A rotary encoder is a wheel gesture, not a drag: a real scroll
         # wheel and a two-finger trackpad swipe both arrive in the browser
-        # as wheel events, and display_driver's VirtualDevices already fans
+        # as wheel events, and appdev.lvgl's VirtualDevices already fans
         # those into a real LVGL ENCODER indev (see EncoderInput / _encoder_cb
-        # in display_driver.py) -- every indev it creates is attached to
+        # in appdev/lvgl.py) -- every indev it creates is attached to
         # lv.group_get_default() at creation time, so putting the knob in
         # that same default group and focusing it is all that's needed; no
         # custom pointer/drag math, no per-pixel redraw cost.

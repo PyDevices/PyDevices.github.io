@@ -12,7 +12,8 @@ touch-draggable knob, ambient status readout, and multi-state ECO leaf badge.
 import math
 import time
 
-import display_driver  # wires LVGL display/input into the app
+from appdev import lvgl
+lvgl.start()  # wires LVGL display/input into the app
 import lvgl as lv
 from board_config import display_drv
 

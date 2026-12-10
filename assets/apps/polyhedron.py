@@ -15,7 +15,7 @@ import math
 from board_config import display_drv
 import board_config
 import appdev
-import events
+from omnipython import events
 import pygraphics
 
 app = appdev.App(board_config)
