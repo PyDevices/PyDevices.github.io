@@ -30,7 +30,7 @@ before you push.
 
 The watch on the front page and on the apps page boots a second
 runtime: every app of the [apps repository](https://github.com/PyDevices/apps)
-frozen in, the same build that boots Home and Watch everywhere else. It
+frozen in, the same build that boots Home and Clock everywhere else. It
 isn't kept here. The pages load it from
 <https://apps.omnipython.org/>, where omnipython-builds publishes it with
 each apps release, so there is nothing to rebuild in this repository. How
