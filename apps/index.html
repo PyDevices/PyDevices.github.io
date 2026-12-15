@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- PYDEVICES-HEAD-TAGS: START -->
   <title>apps — OmniPython</title>
-  <meta name="description" content="Finished apps for a board with a screen, or a desktop: Home and Watch to start them from, and apps for music, MIDI and audio, cameras and calls, the clock and the weather, remotes and the board itself, with the libraries they share. One omip line puts them all on a Wi-Fi board; pip puts them on a desktop.">
+  <meta name="description" content="Finished apps for a board with a screen, or a desktop: Home and Clock to start them from, and apps for music, MIDI and audio, cameras and calls, the clock and the weather, remotes and the board itself, with the libraries they share. One omip line puts them all on a Wi-Fi board; pip puts them on a desktop.">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/assets/img/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap">
@@ -23,8 +23,8 @@
         <div class="logo-badge product-mark" style="background: linear-gradient(135deg, var(--tier-4-purple), var(--tier-4-deep)); color: var(--on-accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8.5 8.5h.01M12 8.5h.01M15.5 8.5h.01M8.5 12h.01M12 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01" stroke-width="2.6"/><path d="M15.5 12h.01" stroke="var(--accent, currentColor)" stroke-width="2.6"/></svg></div>
         <span class="eyebrow" style="color: var(--tier-4-purple);">apps</span>
       </div>
-      <h1>apps — Home, Watch and the apps they start.</h1>
-      <p><code>apps</code> Finished apps for a board with a screen, or a desktop: Home and Watch to start them from, and apps for music, MIDI and audio, cameras and calls, the clock and the weather, remotes and the board itself, with the libraries they share. One omip line puts them all on a Wi-Fi board; pip puts them on a desktop.</p>
+      <h1>apps — Home, Clock and the apps they start.</h1>
+      <p><code>apps</code> Finished apps for a board with a screen, or a desktop: Home and Clock to start them from, and apps for music, MIDI and audio, cameras and calls, the clock and the weather, remotes and the board itself, with the libraries they share. One omip line puts them all on a Wi-Fi board; pip puts them on a desktop.</p>
       <div class="cta">
       <a class="btn primary" href="https://github.com/PyDevices/apps">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5s-1.1-.3-3.5 1.3a12 12 0 0 0-6 0C6.6 1.7 5.5 2 5.5 2a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 4 9c0 5 3 6.2 6 6.5a3.4 3.4 0 0 0-1 2.6V22"/></svg>
@@ -58,10 +58,10 @@ omip.install("github:PyDevices/apps/apps/home/main.py", target="/")</code></pre>
     </div>
     <p class="prose" style="margin-top: 14px;">The board needs OmniPython firmware with LVGL, its board config and Wi-Fi. The first line puts every app on it, each with what it needs; the second starts Home when the board starts. Reset the board, and Home comes up with a tile for each app. To put on one app at a time, name its folder, as in <code>omip.install("github:PyDevices/apps/apps/clock")</code>. <a href="https://github.com/PyDevices/apps/blob/main/docs/guides/install-an-app.md">Install an app</a> has the board config line, CircuitPython's extra step, updating, and how to start in one app with Home behind it.</p>
     <div class="section-head" style="margin-top: 36px;">
-      <h2>Home and Watch</h2>
+      <h2>Home and Clock</h2>
       <span class="hint">Where the apps start from</span>
     </div>
-    <p class="prose">Home is the home screen: a tile for each installed app, on a tab per category. On a round or small screen, Home's <code>main.py</code> starts Watch instead: a watch face with the date, the battery and today's steps, then a wheel of the same apps. Swipe sideways for another face, and tap for the wheel. Every app installs on any board, and one that can't run there says why when you start it.</p>
+    <p class="prose">Home is the home screen: a tile for each installed app, on a tab per category. On a round or small screen, Home's <code>main.py</code> starts Clock instead: a watch face with the date, the battery and today's steps, then a wheel of the same apps. Swipe sideways for another face, and tap for the wheel. Every app installs on any board, and one that can't run there says why when you start it.</p>
     <div class="section-head" style="margin-top: 36px;">
       <h2>On a computer</h2>
       <span class="hint">pip, from GitHub</span>
@@ -83,7 +83,7 @@ pip install "omnipython-apps @ git+https://github.com/PyDevices/apps#subdirector
         </div>
         <div class="spec-item tier-4">
           <h4><a href="https://github.com/PyDevices/apps/blob/main/docs/reference/apps.md">Cameras and calls</a></h4>
-          <p>A video camera, object detection, a doorbell, a videophone and a walkie-talkie.</p>
+          <p>Camera takes photos, watches a room and names what it sees. Link is a walkie-talkie, a doorbell, a videophone and four more ways for two devices to talk.</p>
         </div>
         <div class="spec-item tier-4">
           <h4><a href="https://github.com/PyDevices/apps/blob/main/docs/guides/put-a-clock-on-your-desk.md">On a desk</a></h4>
