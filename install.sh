@@ -102,7 +102,7 @@ port_pkgs() {  # port
         unix) echo "pkg-config libsdl2-dev libffi-dev" ;;
         esp32) echo "ninja-build python3-venv libusb-1.0-0" ;;
         rp2) echo "gcc-arm-none-eabi libnewlib-arm-none-eabi" ;;
-        windows) echo "gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64 libtool libltdl-dev autoconf automake libgmp-dev libmpfr-dev libmpc-dev" ;;
+        windows) echo "gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64 libtool libltdl-dev autoconf automake libgmp-dev libmpfr-dev libmpc-dev" ;;
         webassembly) echo "nodejs" ;;
         *) return 1 ;;
     esac
@@ -139,6 +139,8 @@ pkg_present() {  # package
             libc=$(arm-none-eabi-gcc -print-file-name=libc.a 2>/dev/null)
             case "$libc" in /*) [ -f "$libc" ] ;; *) return 1 ;; esac ;;
         gcc-mingw-w64-x86-64) have x86_64-w64-mingw32-gcc ;;
+        # The tflite module is C++.
+        g++-mingw-w64-x86-64) have x86_64-w64-mingw32-g++ ;;
         binutils-mingw-w64-x86-64) have x86_64-w64-mingw32-windres ;;
         libtool) have libtoolize ;;
         # libffi's autoreconf needs libltdl's macros (LT_SYS_SYMBOL_USCORE), which
