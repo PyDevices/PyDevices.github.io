@@ -1,10 +1,10 @@
 {
   "binary": {
     "name": "micropython.wasm",
-    "sha256": "63b390bb7bcc7199b26389f83cf18c75368b69af424d0bba0f49e2f18a84ac63",
-    "size": 10203339
+    "sha256": "748d844afa4ca66a2c1a7759d2c16125ee1569652f02f259fa52279309754746",
+    "size": 10208491
   },
-  "built_by": "https://github.com/PyDevices/omnipython-builds/actions/runs/49718419437",
+  "built_by": "https://github.com/PyDevices/omnipython-builds/actions/runs/49840563425",
   "format": 1,
   "install_only": false,
   "modules": "all,pdwidgets",
@@ -119,137 +119,137 @@
   "port": "webassembly",
   "sources": {
     "audiocomponents": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "audiodsp": {
-      "describe": "281ccd222f71",
+      "describe": "c98426ca0fd6",
       "dirty": false,
-      "head": "281ccd222f71f97a3c41c55253b3ddc00581bc3a"
+      "head": "c98426ca0fd637fa20fa94c110c9649a2e21d3a2"
     },
     "audioeffects": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "audioif": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "audioinstruments": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "cameraio": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "castio": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "displayif": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "h264enc": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "icons": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "jpegio": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "mdns": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "micropython": {
-      "describe": "afca2b904633"
+      "describe": "e663d71d853a"
     },
     "micropython-lib": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "offheap": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "omnipython": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "omnipython-builds": {
-      "describe": "2d6e2e7",
+      "describe": "1634a64",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "omnipython-lib": {
-      "describe": "131e3d46baf9",
+      "describe": "c79d09ea0812",
       "dirty": false,
-      "head": "131e3d46baf9522be9cb8a2513be82ca6c5e00c9"
+      "head": "c79d09ea0812c018198ff694c9c019ce452bb63e"
     },
     "omnipython-lvgl": {
-      "describe": "ac7fbf94b19e",
+      "describe": "ef29286efe50",
       "dirty": false,
-      "head": "ac7fbf94b19e9211b4a4d62b337f886ce5aeb600"
+      "head": "ef29286efe50574f507f956ad7ac39fafe3a5bcd"
     },
     "palettes": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "pdwidgets": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "pixelops": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "pngio": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "pygraphics": {
-      "describe": "681cfa7ff5c9",
+      "describe": "60a110262224",
       "dirty": false,
-      "head": "681cfa7ff5c940bcf82ca7d3133601e734de8174"
+      "head": "60a110262224bb5d03c3cf2bce1d2be9432e5e79"
     },
     "svgio": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "tsmux": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "ttfio": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     },
     "ulab": {
       "describe": "31be111a12a5",
@@ -257,11 +257,11 @@
       "head": "31be111a12a511fc73f937732e1c7a7da28d438a"
     },
     "usbhost": {
-      "describe": "2d6e2e7d8193",
+      "describe": "1634a64d41ab",
       "dirty": false,
-      "head": "2d6e2e7d8193b3781c22620b6bf79219a0b16830"
+      "head": "1634a64d41ab3081cc61c6ebfc51f86ec0dc56d3"
     }
   },
-  "stamped": "2026-12-16T04:30:41+00:00",
+  "stamped": "2026-12-16T16:04:47+00:00",
   "target": "mp-wasm"
 }
