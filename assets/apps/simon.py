@@ -16,7 +16,7 @@ from random import getrandbits
 from board_config import display_drv
 import board_config
 import appdev
-from omnipython import events
+import inputevents
 import pygraphics
 
 app = appdev.App(board_config)
@@ -101,7 +101,7 @@ class SimonHero:
             x, y = event.pos
             self.handle_touch(x, y)
 
-        app.on(events.MOUSEBUTTONDOWN, on_pointer_down)
+        app.on(inputevents.MOUSEBUTTONDOWN, on_pointer_down)
 
     def draw_pad(self, pad_idx, is_lit=False):
         color = LIT_COLORS[pad_idx] if is_lit else DIM_COLORS[pad_idx]

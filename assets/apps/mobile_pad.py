@@ -17,7 +17,7 @@ import time
 from board_config import display_drv
 import board_config
 import appdev
-from omnipython import events
+import inputevents
 import pygraphics
 
 app = appdev.App(board_config)
@@ -110,8 +110,8 @@ class MobilePadHero:
             self.active_btn = None
             self.draw()
 
-        app.on(events.MOUSEBUTTONDOWN, on_pointer_down)
-        app.on(events.MOUSEBUTTONUP, on_pointer_up)
+        app.on(inputevents.MOUSEBUTTONDOWN, on_pointer_down)
+        app.on(inputevents.MOUSEBUTTONUP, on_pointer_up)
 
     def tick(self):
         # Subtle idle bob

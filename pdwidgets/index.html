@@ -95,22 +95,19 @@
 
     <div class="spec-block">
       <pre><code>import omip
-# pdwidgets does not pull its dependencies on MIP -- install them too.
-omip.install("omnipython")
-omip.install("pygraphics")
-omip.install("palettes")
 omip.install("pdwidgets")
 
-# Example Usage: requires board_config (see docs/index.md)
+# Use a board with a display and its board_config.
 import board_config
 import appdev
-import pdwidgets as pd
+from pdwidgets import Display, Screen
+from pdwidgets.widgets.button import Button
 
 app = appdev.App(board_config)
-display = pd.Display(board_config.display_drv, app)
-screen = pd.Screen(display)
+display = Display(board_config.display_drv, app)
+screen = Screen(display)
 
-btn = pd.Button(screen, x=20, y=40, w=120, h=45, label="Click Me")</code></pre>
+btn = Button(screen, x=20, y=40, w=120, h=45, label="Click Me")</code></pre>
     </div>
   </main>
 

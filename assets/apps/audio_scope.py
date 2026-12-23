@@ -15,7 +15,7 @@ import math
 from board_config import display_drv
 import board_config
 import appdev
-from omnipython import events
+import inputevents
 import pygraphics
 
 app = appdev.App(board_config)
@@ -55,7 +55,7 @@ class AudioScopeHero:
         self.peak_l = 0.2
         self.peak_r = 0.2
         self.draw()
-        app.on(events.MOUSEBUTTONDOWN, self._on_pointer)
+        app.on(inputevents.MOUSEBUTTONDOWN, self._on_pointer)
         self._tick_subscription = app.every(33, self._timer_tick)
 
     def _timer_tick(self, _timer):
