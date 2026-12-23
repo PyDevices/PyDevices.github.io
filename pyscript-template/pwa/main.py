@@ -2,9 +2,9 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Application entry point for the PyDevices PyScript template.
+"""Application entry point for the OmniPython PyScript template.
 
-Interactive touch/paint demo built on the PyDevices Board Contract
+Interactive touch/paint demo built on the OmniPython Board Contract
 (``board_config`` and ``appdev.App``). Edit this file to make the app yours.
 """
 
