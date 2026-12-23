@@ -18,7 +18,7 @@ from random import randint, choice
 from board_config import display_drv
 import board_config
 import appdev
-from omnipython import events
+import inputevents
 import pygraphics
 
 app = appdev.App(board_config)
@@ -74,7 +74,7 @@ class FtpScopeHero:
             self.hex_offset += 0x0040
             self.draw()
 
-        app.on(events.MOUSEBUTTONDOWN, on_pointer_down)
+        app.on(inputevents.MOUSEBUTTONDOWN, on_pointer_down)
 
     def tick(self):
         if self.bytes_transferred < self.cur_size:

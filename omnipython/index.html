@@ -61,15 +61,17 @@
       <pre><code># CPython desktop — the complete desktop stack in one command:
 pip install omnipython-desktop
 
-# A MicroPython board — install its board_config directly by path:
+# A MicroPython board — install the app libraries and its board_config:
 import omip
+omip.install("omnipython")
+omip.install("appdev")
 omip.install("github:PyDevices/omnipython/board_configs/fbdisplay/esp32-p4-wifi6-touch-lcd-4b")
 
 # Then the same app code runs everywhere:
 import board_config
 from board_config import display_drv
 import appdev
-import events
+import inputevents as events
 
 app = appdev.App(board_config)
 display_drv.fill(0xF54E00)
@@ -111,7 +113,7 @@ app.run()</code></pre>
         </div>
 
         <div class="spec-item tier-1">
-          <h4><code>events</code> &amp; <code>keys</code></h4>
+          <h4><code>inputevents</code> &amp; <code>keycodes</code></h4>
           <p>Shared event types and keycode constants — the same names whether the source is a touchscreen, a keyboard, or a browser canvas.</p>
         </div>
 

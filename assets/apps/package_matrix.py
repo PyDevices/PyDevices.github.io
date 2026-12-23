@@ -17,7 +17,7 @@ import time
 from board_config import display_drv
 import board_config
 import appdev
-from omnipython import events
+import inputevents
 import pygraphics
 
 app = appdev.App(board_config)
@@ -77,7 +77,7 @@ class PackageMatrixHero:
             self.is_installing = True
             self.draw()
 
-        app.on(events.MOUSEBUTTONDOWN, on_pointer_down)
+        app.on(inputevents.MOUSEBUTTONDOWN, on_pointer_down)
 
     def tick(self):
         self.angle = (self.angle + 0.02) % (math.pi * 2)

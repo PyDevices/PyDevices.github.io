@@ -15,7 +15,7 @@ import math
 from board_config import display_drv
 import board_config
 import appdev
-from omnipython import events
+import inputevents
 import pygraphics
 
 app = appdev.App(board_config)
@@ -110,9 +110,9 @@ class EncoderHero:
             self.step_idx = int(nearest_detent) % self.detents
             self.draw()
 
-        app.on(events.MOUSEBUTTONDOWN, on_pointer_down)
-        app.on(events.MOUSEMOTION, on_pointer_move)
-        app.on(events.MOUSEBUTTONUP, on_pointer_up)
+        app.on(inputevents.MOUSEBUTTONDOWN, on_pointer_down)
+        app.on(inputevents.MOUSEMOTION, on_pointer_move)
+        app.on(inputevents.MOUSEBUTTONUP, on_pointer_up)
 
     def tick(self):
         now = time.time()
