@@ -1,10 +1,10 @@
 {
   "binary": {
     "name": "micropython.wasm",
-    "sha256": "632b8adf1833828e607116e51b23496c98b99ff72332a48cfe755c9288d14650",
-    "size": 10703645
+    "sha256": "816a4e2169e50651fe8e70704e9f6f6cf87a9e1939728b198e8ff4579ef0d8aa",
+    "size": 10713773
   },
-  "built_by": "https://github.com/PyDevices/omnipython-builds/actions/runs/51498154921",
+  "built_by": "https://github.com/PyDevices/omnipython-builds/actions/runs/51696653172",
   "format": 1,
   "install_only": false,
   "modules": "all,pdwidgets",
@@ -119,14 +119,16 @@
     "0110-micropython-esp32-light-sleep-releases-its-gpio-wake-pins.patch",
     "0111-micropython-esp32-let-go-of-the-hosted-chips-reset-pin-hold-at-boot.patch",
     "0112-micropython-esp32-add-twai-can-support.patch",
-    "0113-micropython-esp32-configure-can-pins-at-runtime.patch"
+    "0113-micropython-esp32-configure-can-pins-at-runtime.patch",
+    "0114-micropython-rp2-littlefs-takes-a-lock-so-two-cores-can-use-files.patch",
+    "0115-micropython-esp32-sdcard-a-failed-constructor-leaves-a-held-slot-alone.patch"
   ],
   "port": "webassembly",
   "sources": {
     "audiocomponents": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "audiodsp": {
       "describe": "b6896ebad244",
@@ -134,87 +136,87 @@
       "head": "b6896ebad2443c94101f787de5f1cdbc90ebdbac"
     },
     "audioeffects": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "audioif": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "audioinstruments": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "cameraio": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "castio": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "displayif": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "gifio": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "h264enc": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "icons": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "jpegio": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "mdns": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "micropython": {
-      "describe": "dc06eb654ae6"
+      "describe": "ddc3e30db670"
     },
     "micropython-lib": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "offheap": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "omnipython": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "omnipython-builds": {
-      "describe": "23a4828",
+      "describe": "6c8192a",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "omnipython-lib": {
-      "describe": "7fb8d2aa7941",
+      "describe": "17ea36932f26",
       "dirty": false,
-      "head": "7fb8d2aa794109c00cc05434a8a672af4110b6b8"
+      "head": "17ea36932f26b93bc60fe310f420318d37537084"
     },
     "omnipython-lvgl": {
       "describe": "14fe684e549d",
@@ -222,24 +224,24 @@
       "head": "14fe684e549d325e046f025afbced9350d493d25"
     },
     "palettes": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "pdwidgets": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "pixelops": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "pngio": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "pygraphics": {
       "describe": "592308a4141b",
@@ -247,29 +249,29 @@
       "head": "592308a4141bdfd348b2d264efa46934b534b152"
     },
     "pymunk": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "qrio": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "svgio": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "tsmux": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "ttfio": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     },
     "ulab": {
       "describe": "31be111a12a5",
@@ -277,11 +279,11 @@
       "head": "31be111a12a511fc73f937732e1c7a7da28d438a"
     },
     "usbhost": {
-      "describe": "23a48280e1e8",
+      "describe": "6c8192a5c7a3",
       "dirty": false,
-      "head": "23a48280e1e8b77488881d6c756421c1ad21d8be"
+      "head": "6c8192a5c7a391320f5ed7b3e2ebbf86565325c1"
     }
   },
-  "stamped": "2026-12-24T03:23:02+00:00",
+  "stamped": "2026-12-25T00:51:43+00:00",
   "target": "mp-wasm"
 }
