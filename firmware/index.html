@@ -48,7 +48,7 @@
     <div class="fw-set">
       <p><strong>OmniPython firmware 2026.12.28</strong> carries OmniPython 0.10.0, audiodsp 0.7.0, pygraphics 0.4.0, omnipython-lvgl 9.6.4. Built 2026-12-28
         by <a href="https://github.com/PyDevices/omnipython-builds/actions/runs/52258703395">this run</a>.</p>
-      <p>The interpreters underneath are previews (MicroPython is v1.30.0-preview.395.gced2dfa37c, not a tagged release), so mcuctl counts the set as a preview and takes it with <code>--preview</code>.</p>
+      <p>The interpreters underneath are previews (MicroPython is v1.30.0-preview.395.gced2dfa37c, not a tagged release).</p>
     </div>
 
     <div class="fw-warn" role="note">
@@ -63,7 +63,7 @@
       <p class="prose"><a href="https://pypi.org/project/mcuctl/">mcuctl</a> fetches a board's image from the release,
         checks its sha256 and writes it to an ESP32 over serial. The build id is the board's id in the table.</p>
       <pre><code>pip install mcuctl
-mcuctl firmware download --source omnipython --board mp-s3-octal --preview
+mcuctl firmware download --source omnipython --board mp-s3-octal
 mcuctl firmware flash --port esp32 --artifact &lt;the file it printed&gt; --device &lt;serial port&gt;</code></pre>
     </div>
 
