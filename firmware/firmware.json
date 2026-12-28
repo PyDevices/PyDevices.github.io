@@ -7,8 +7,8 @@
  "omnipython": "0.10.0",
  "micropython": "v1.30.0-preview.395.gced2dfa37c",
  "circuitpython": "11.0.0",
- "prerelease": true,
- "preview": true,
+ "prerelease": false,
+ "preview": false,
  "preview_reasons": [
   "MicroPython is v1.30.0-preview.395.gced2dfa37c, not a tagged release"
  ],
