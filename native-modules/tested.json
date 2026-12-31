@@ -1,0 +1,26 @@
+[
+  {
+    "module": "picotts",
+    "board": "Waveshare ESP32-P4 Panel",
+    "config": "ESP32_GENERIC_P4-PRE_REV3_C6_WIFI",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_P4-PRE_REV3_C6_WIFI",
+    "version": "v0.2.1",
+    "arch": "rv32imc",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Rendered two sentences of speech; samples equal to the x64 build.",
+    "note": "Chip rev v1.3, 32 MB PSRAM. Installed with omip from the library index on stock firmware. Engine only. Playback untested because stock machine.I2S has no mck support."
+  },
+  {
+    "module": "picotts",
+    "board": "Pimoroni Pico Plus 2 W",
+    "config": "WAVESHARE_RP2350B_CORE",
+    "firmware": "MicroPython v1.29.0, official WAVESHARE_RP2350B_CORE",
+    "version": "v0.2.1",
+    "arch": "armv7emsp",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Rendered two sentences of speech; samples equal to the x64 build.",
+    "note": "8 MB PSRAM. Installed with omip from the library index on stock firmware. Engine only. Playback untested because stock machine.I2S has no mck support."
+  }
+]

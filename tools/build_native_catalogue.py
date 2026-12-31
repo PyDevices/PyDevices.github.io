@@ -11,7 +11,8 @@ Run it from the repository root, and again whenever a module releases:
 
 It reads the library index at https://lib.omnipython.org, each module's
 ``release-manifest.json`` and the assets of the AudioDSP release the index
-pins, then writes ``native-modules/catalogue.json`` and
+pins, and the board test records in ``native-modules/tested.json``. It writes
+``native-modules/catalogue.json`` and
 ``native-modules/index.html``. A build appears only if its file is published:
 nothing is taken from a CI matrix. Standard library only. Set GITHUB_TOKEN
 (or sign in with ``gh``) to avoid GitHub's anonymous rate limit.
@@ -24,6 +25,7 @@ import re
 import subprocess
 import urllib.error
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 INDEX = "https://lib.omnipython.org"
@@ -131,6 +133,48 @@ def entry(name, summary, version, license_, source, release, repo, ref, installe
     }
 
 
+def add_tested_boards(entries):
+    """Attach board test records after checking them against the published builds."""
+    path = OUT / "tested.json"
+    try:
+        records = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as e:
+        raise SystemExit(f"{path.name}: {e}") from None
+    except OSError as e:
+        raise SystemExit(f"{path.name}: {e.strerror}") from None
+    if not isinstance(records, list):
+        raise SystemExit(f"{path.name}: expected a list of board test records")
+
+    by_name = {e["name"]: e for e in entries}
+    fields = ("module", "board", "config", "firmware", "version", "arch", "date", "result", "ran")
+    for number, record in enumerate(records, 1):
+        label = f"{path.name} record {number}"
+        if not isinstance(record, dict):
+            raise SystemExit(f"{label}: expected an object")
+        for field in fields:
+            if field not in record:
+                raise SystemExit(f"{label}: missing field {field!r}")
+            if not isinstance(record[field], str) or not record[field].strip():
+                raise SystemExit(f"{label}: {field!r} must be a non-empty string")
+        if "note" in record and not isinstance(record["note"], str):
+            raise SystemExit(f"{label}: 'note' must be a string")
+        try:
+            test_date = date.fromisoformat(record["date"])
+        except ValueError:
+            test_date = None
+        if test_date is None or test_date.isoformat() != record["date"]:
+            raise SystemExit(f"{label}: 'date' must be a valid date in YYYY-MM-DD format")
+        name, arch = record["module"], record["arch"]
+        if name not in by_name:
+            raise SystemExit(f"{label}: unknown module {name!r} in the catalogue")
+        e = by_name[name]
+        if arch not in {a["arch"] for a in e["archs"]}:
+            raise SystemExit(f"{label}: {name} does not publish architecture {arch!r}")
+        if record["result"] not in ("pass", "fail"):
+            raise SystemExit(f"{label}: 'result' must be 'pass' or 'fail', got {record['result']!r}")
+        e["tested_boards"].append(record)
+
+
 def main():
     index = {p["name"]: p for p in get_json(f"{INDEX}/index.json")["packages"]}
     pins = get_json(f"{RAW}/lib/main/pins.json")
@@ -202,6 +246,7 @@ def main():
                              [], None, None, [], "library index"))
         entries[-1]["pure_python"] = True
 
+    add_tested_boards(entries)
     OUT.mkdir(exist_ok=True)
     (OUT / "catalogue.json").write_text(json.dumps(entries, indent=1) + "\n")
     (OUT / "index.html").write_text(page(entries))
@@ -213,6 +258,21 @@ def main():
 def page(entries):
     cards = "\n".join(card(e) for e in entries)
     return TEMPLATE.replace("@@CARDS@@", cards).replace("@@COUNT@@", str(len(entries)))
+
+
+def tested_boards(records):
+    """Show what ran on each board, with failures marked."""
+    if not records:
+        return '<p class="meta">Tested board configurations: none recorded.</p>'
+    esc = html.escape
+    rows = []
+    for r in records:
+        status = "<strong>Failed:</strong> " if r["result"] == "fail" else ""
+        note = f" {esc(r['note'])}" if r.get("note") else ""
+        rows.append(f"<li>{status}<b>{esc(r['board'])}</b> &middot; <code>{esc(r['arch'])}</code> "
+                    f"&middot; {esc(r['firmware'])} &middot; {esc(r['module'])} {esc(r['version'])} "
+                    f"&middot; {esc(r['date'])}. {esc(r['ran'])}{note}</li>")
+    return '<p class="meta">Tested board configurations:</p><ul>' + "".join(rows) + "</ul>"
 
 
 def card(e):
@@ -227,8 +287,6 @@ def card(e):
                   f"not a claim that a board was tested.</p><ul class=\"archs\">{rows}</ul>")
     else:
         builds = "<p>No build is published yet.</p>"
-    tested = ("Tested board configurations: " + ", ".join(map(esc, e["tested_boards"]))
-              if e["tested_boards"] else "Tested board configurations: none recorded.")
     if e["omip"]:
         install = ("<pre>import mip\nmip.install(\"omip\", index=\"https://lib.omnipython.org\")\n"
                    f"import omip\n{esc(e['omip'])}</pre>"
@@ -261,7 +319,7 @@ def card(e):
             f"<h2>{esc(e['name'])}</h2><p>{esc(e['summary'])}</p>\n"
             f"<p class=\"meta\">{versions} &middot; {esc(e['license'])} &middot; "
             f"<a href=\"{esc(e['source'])}\">source</a> &middot; <a href=\"{esc(e['release'])}\">release</a></p>\n"
-            f"{builds}<p class=\"meta\">{tested}</p><p><b>Depends on:</b> {deps}</p>{extras}\n"
+            f"{builds}{tested_boards(e['tested_boards'])}<p><b>Depends on:</b> {deps}</p>{extras}\n"
             f"<h3>Install</h3>{install}\n{example}\n</article>")
 
 
