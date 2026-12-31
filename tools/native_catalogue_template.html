@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>try{if(localStorage.getItem('omnipython-theme')==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}</script>
+  <title>Native Modules for MicroPython</title>
+  <meta name="description" content="Search the native modules you can install on stock MicroPython: what each does, the architectures it is built for, and how to install it.">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/chrome/site.css">
+  <style>
+    .nm { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin: 1rem 0; background: var(--panel); }
+    .nm[hidden] { display: none; }
+    .nm h2 { margin: 0 0 .25rem; }
+    .nm pre { overflow-x: auto; padding: .75rem; background: var(--bg-soft); border-radius: 8px; }
+    .meta { color: var(--muted); }
+    .archs { columns: 2; }
+    .archs span { color: var(--muted); }
+    #nm-q { width: 100%; max-width: 32rem; padding: .6rem .9rem; font: inherit; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--bg-soft); color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div id="pydevices-site-header"></div>
+  <main class="wrap">
+    <h1>Native Modules for MicroPython</h1>
+    <p>Compiled modules you can add to stock MicroPython without building firmware. Each build is a published <code>.mpy</code> file for one CPU architecture. Install with <code>omip</code>, which picks the file that fits your board. Writing your own? The <a href="https://github.com/PyDevices/micropython-natmod">native module kit</a> builds these.</p>
+    <p><input id="nm-q" type="search" placeholder="Search modules, for example png or esp32" aria-label="Search modules" autofocus>
+    <span id="nm-count" role="status"></span></p>
+@@CARDS@@
+    <p id="nm-none" hidden>No module matches. Clear the search to see all @@COUNT@@.</p>
+  </main>
+  <div id="pydevices-site-footer"></div>
+  <script src="/assets/chrome/site-chrome.js"></script>
+  <script>
+    var q = document.getElementById('nm-q'), cards = document.querySelectorAll('.nm');
+    function filter() {
+      var terms = q.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+      cards.forEach(function (c) {
+        var ok = terms.every(function (t) { return c.dataset.search.indexOf(t) >= 0; });
+        c.hidden = !ok; if (ok) shown++;
+      });
+      document.getElementById('nm-count').textContent = shown + ' of ' + cards.length;
+      document.getElementById('nm-none').hidden = shown > 0;
+    }
+    q.addEventListener('input', filter);
+    q.value = new URLSearchParams(location.search).get('q') || '';
+    filter();
+  </script>
+</body>
+</html>

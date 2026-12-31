@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+
+"""Build the Native Modules catalogue from what is published.
+
+Run it from the repository root, and again whenever a module releases:
+
+    python3 tools/build_native_catalogue.py
+
+It reads the library index at https://lib.omnipython.org, each module's
+``release-manifest.json`` and the assets of the AudioDSP release the index
+pins, then writes ``native-modules/catalogue.json`` and
+``native-modules/index.html``. A build appears only if its file is published:
+nothing is taken from a CI matrix. Standard library only. Set GITHUB_TOKEN
+(or sign in with ``gh``) to avoid GitHub's anonymous rate limit.
+"""
+
+import html
+import json
+import os
+import re
+import subprocess
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+INDEX = "https://lib.omnipython.org"
+ORG = "https://github.com/PyDevices"
+RAW = "https://raw.githubusercontent.com/PyDevices"
+MODULES = "gifio jpegio picotts pixelops pngio pymunk qrio svgio tsmux ttfio".split()
+ARCHS = {
+    "x64": "desktop and the unix port",
+    "xtensawin": "ESP32, ESP32-S2, ESP32-S3",
+    "rv32imc": "RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6",
+    "rv32imafc": "ESP32-P4",
+    "armv6m": "Cortex-M0+ such as RP2040",
+    "armv7emsp": "Cortex-M4F and M7 with single-precision floats",
+}
+OUT = Path(__file__).resolve().parent.parent / "native-modules"
+
+
+def get(url, binary=False):
+    req = urllib.request.Request(url, headers={"User-Agent": "native-catalogue"})
+    if "api.github.com" in url:
+        token = os.environ.get("GITHUB_TOKEN") or subprocess.run(
+            ["gh", "auth", "token"], capture_output=True, text=True).stdout.strip()
+        if token:
+            req.add_header("Authorization", "Bearer " + token)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+
+
+def get_json(url):
+    data = get(url)
+    return None if data is None else json.loads(data)
+
+
+def get_text(url):
+    data = get(url)
+    return None if data is None else data.decode("utf-8")
+
+
+def example_of(repo, ref, name):
+    """The module's simpletest and the hardware it says it needs."""
+    for r in (ref, "main"):
+        text = get_text(f"{RAW}/{repo}/{r}/examples/{name}_simpletest.py")
+        if text:
+            break
+    else:
+        return None, None
+    needs = re.search(r"^Needs:(.*?)(?:\n\s*\n|\"\"\")", text, re.S | re.M)
+    needs = " ".join(needs.group(1).replace("``", "").split()) if needs else None
+    return text.rstrip(), needs
+
+
+def differences(repo, ref):
+    """First paragraph under a README heading about differences."""
+    text = get_text(f"{RAW}/{repo}/{ref}/README.md") or ""
+    m = re.search(r"^#+ [^\n]*differ[^\n]*\n+(.+?)(?:\n\s*\n|\Z)", text, re.S | re.M | re.I)
+    return " ".join(m.group(1).split()) if m else None
+
+
+def native_of(entry_name):
+    """Architectures the index installs, by .mpy version."""
+    latest = get_json(f"{INDEX}/package/6/{entry_name}/latest.json")
+    if not latest or not latest.get("native_v2"):
+        return None
+    mpy, archs = next(iter(latest["native_v2"].items()))
+    return {"mpy": mpy, "archs": list(archs), "deps": latest.get("deps", [])}
+
+
+def entry(name, summary, version, license_, source, release, repo, ref, installed,
+          archs, mpy, micropython, deps, published_by):
+    example, needs = example_of(repo, ref, name)
+    return {
+        "name": name, "summary": summary, "version": version, "license": license_,
+        "source": source, "release": release, "mpy": mpy, "micropython": micropython,
+        "archs": [{"arch": a, "boards": ARCHS.get(a, ""),
+                   "file": f"{name}-{a}.mpy"} for a in archs],
+        "deps": [d[0] + (" " + d[1] if len(d) > 1 and d[1] != "latest" else "") for d in deps],
+        "omip": installed, "example": example, "needs": needs,
+        "differences": differences(repo, ref), "tested_boards": [],
+        "published_by": published_by,
+    }
+
+
+def main():
+    index = {p["name"]: p for p in get_json(f"{INDEX}/index.json")["packages"]}
+    pins = get_json(f"{RAW}/lib/main/pins.json")
+    entries, skipped = [], []
+
+    for name in MODULES:
+        pkg, native = index.get(name), native_of(name)
+        if not pkg or not native:
+            skipped.append(f"{name}: not in the library index")
+            continue
+        manifest = get_json(f"{ORG}/{name}/releases/latest/download/release-manifest.json")
+        archs = native["archs"]
+        if manifest:
+            built = {re.sub(rf"^{name}-|\.mpy$", "", a) for a in manifest["assets"]}
+            if built != set(archs):
+                print(f"{name}: index {sorted(archs)} differs from release {sorted(built)}; "
+                      "listing only what both publish")
+            archs = [a for a in archs if a in built]
+            release = f"{ORG}/{name}/releases/tag/{manifest['tag']}"
+            ref, mp = manifest["tag"], manifest["micropython"]
+        else:
+            ref = pins[name]["ref"]
+            release = f"{ORG}/{pins[name]['repository'].split('/')[1]}/releases/tag/{ref}"
+            mp = None
+        entries.append(entry(name, pkg["description"], pkg["version"], pkg["license"],
+                             f"{ORG}/{name}", release, name, ref, f"omip.install(\"{name}\")",
+                             archs, native["mpy"], mp, native["deps"], "release" if manifest else "library index"))
+
+    ref = pins["audiovorbis"]["ref"]
+    rel = get_json(f"https://api.github.com/repos/PyDevices/audiodsp/releases/tags/{ref}")
+    assets = {a["name"] for a in rel["assets"]} if rel else set()
+    found = {}
+    for a in sorted(assets):
+        m = re.fullmatch(r"(\w+)-(\w+)\.mpy", a)
+        if m and a + ".json" in assets:
+            found.setdefault(m.group(1), []).append(m.group(2))
+    for name, archs in sorted(found.items()):
+        meta = get_json(f"{RAW}/audiodsp/{ref}/natmod/{name}/package.json")
+        if not meta:
+            skipped.append(f"{name}: no package.json at audiodsp {ref}")
+            continue
+        nr, idx = meta["native_release"], index.get(name)
+        native = native_of(name) if idx else None
+        if native:
+            archs = [a for a in archs if a in native["archs"]]
+        archs = [a for a in nr["archs"] + ["rv32imafc"] if a in archs]
+        entries.append(entry(name, meta["description"], ref.lstrip("v"), "MIT",
+                             f"{ORG}/audiodsp/tree/{ref}/natmod/{name}",
+                             f"{ORG}/audiodsp/releases/tag/{ref}", "audiodsp", ref,
+                             f"omip.install(\"{name}\")" if native else None, archs, nr["mpy"],
+                             nr["micropython"], meta.get("deps", []), "release"))
+
+    pyg = index.get("pygraphics")
+    if pyg:
+        entries.append(entry("pygraphics", pyg["description"], pyg["version"], pyg["license"],
+                             f"{ORG}/pygraphics", f"{ORG}/pygraphics/releases/tag/{pins['pygraphics']['ref']}",
+                             "pygraphics", pins["pygraphics"]["ref"], "omip.install(\"pygraphics\")",
+                             [], None, None, [], "library index"))
+        entries[-1]["pure_python"] = True
+
+    OUT.mkdir(exist_ok=True)
+    (OUT / "catalogue.json").write_text(json.dumps(entries, indent=1) + "\n")
+    (OUT / "index.html").write_text(page(entries))
+    print(f"{len(entries)} entries written to {OUT}")
+    for s in skipped:
+        print("skipped", s)
+
+
+def page(entries):
+    cards = "\n".join(card(e) for e in entries)
+    return TEMPLATE.replace("@@CARDS@@", cards).replace("@@COUNT@@", str(len(entries)))
+
+
+def card(e):
+    esc = html.escape
+    if e.get("pure_python"):
+        builds = "<p>Pure Python: one set of files for every board, no per-architecture build.</p>"
+    elif e["archs"]:
+        rows = "".join(f"<li><code>{esc(a['arch'])}</code> <span>{esc(a['boards'])}</span></li>"
+                       for a in e["archs"])
+        builds = (f"<p>Downloadable builds, one file per architecture "
+                  f"(<code>{esc(e['name'])}-&lt;arch&gt;.mpy</code>). These are published files, "
+                  f"not a claim that a board was tested.</p><ul class=\"archs\">{rows}</ul>")
+    else:
+        builds = "<p>No build is published yet.</p>"
+    tested = ("Tested board configurations: " + ", ".join(map(esc, e["tested_boards"]))
+              if e["tested_boards"] else "Tested board configurations: none recorded.")
+    if e["omip"]:
+        install = ("<pre>import mip\nmip.install(\"omip\", index=\"https://lib.omnipython.org\")\n"
+                   f"import omip\n{esc(e['omip'])}</pre>"
+                   "<p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, "
+                   "which picks the build that fits your board.</p>")
+    else:
+        install = (f"<p>Download the file for your architecture from <a href=\"{esc(e['release'])}\">the release</a> "
+                   f"and copy it to your board's <code>lib</code> folder as <code>{esc(e['name'])}.mpy</code>. "
+                   "<code>omip</code> does not install it yet.</p>")
+    extras = ""
+    if e["needs"]:
+        extras += f"<p><b>Needs:</b> {esc(e['needs'])}</p>"
+    if e["differences"]:
+        extras += f"<p><b>Differs from the firmware build:</b> {esc(e['differences'])}</p>"
+    versions = f"v{esc(e['version'])}" + (f" &middot; .mpy {esc(e['mpy'])}" if e["mpy"] else "")
+    if e["micropython"]:
+        versions += f" &middot; MicroPython {esc(e['micropython'])}"
+    deps = ", ".join(f"<code>{esc(d)}</code>" for d in e["deps"]) or "none"
+    example = (f"<details><summary>Example</summary><pre>{esc(e['example'])}</pre></details>"
+               if e["example"] else f"<p>Examples: see the <a href=\"{esc(e['source'])}\">source repository</a>.</p>")
+    terms = " ".join([e["name"], e["summary"]] + [a["arch"] + " " + a["boards"] for a in e["archs"]] + e["deps"])
+    return (f"<article class=\"nm\" id=\"{esc(e['name'])}\" data-search=\"{esc(terms.lower())}\">\n"
+            f"<h2>{esc(e['name'])}</h2><p>{esc(e['summary'])}</p>\n"
+            f"<p class=\"meta\">{versions} &middot; {esc(e['license'])} &middot; "
+            f"<a href=\"{esc(e['source'])}\">source</a> &middot; <a href=\"{esc(e['release'])}\">release</a></p>\n"
+            f"{builds}<p class=\"meta\">{tested}</p><p><b>Depends on:</b> {deps}</p>{extras}\n"
+            f"<h3>Install</h3>{install}\n{example}\n</article>")
+
+
+TEMPLATE = Path(__file__).with_name("native_catalogue_template.html").read_text()
+
+if __name__ == "__main__":
+    main()
