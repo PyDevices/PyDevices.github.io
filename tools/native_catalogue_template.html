@@ -13,7 +13,12 @@
     .nm { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin: 1rem 0; background: var(--panel); }
     .nm[hidden] { display: none; }
     .nm h2 { margin: 0 0 .25rem; }
-    .nm pre { overflow-x: auto; padding: .75rem; background: var(--bg-soft); border-radius: 8px; }
+    .nm pre, pre.setup { overflow-x: auto; padding: .75rem; background: var(--bg-soft); border-radius: 8px; }
+    .nm p { margin: .35rem 0; }
+    .nm pre.install { margin: .5rem 0; padding: .4rem .75rem; }
+    .nm details { margin: .25rem 0; }
+    .nm summary { cursor: pointer; color: var(--muted); }
+    .nm details[open] > summary { color: var(--ink); }
     .meta { color: var(--muted); }
     .archs { columns: 2; }
     .archs span { color: var(--muted); }
@@ -25,6 +30,12 @@
   <main class="wrap">
     <h1>Native Modules for MicroPython</h1>
     <p>Compiled modules you can add to stock MicroPython without building firmware. Each build is a published <code>.mpy</code> file for one CPU architecture. Install with <code>omip</code>, which picks the file that fits your board. Writing your own? The <a href="https://github.com/PyDevices/micropython-natmod">native module kit</a> builds these.</p>
+    <p>Install <code>omip</code> once on each board, then install modules with it:</p>
+    <pre class="setup">import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install("pngio")</pre>
+    <p>Stock <code>mip</code> installs nothing for a native-only package. <code>omip</code> picks the build that fits your board. Each card below shows its own <code>omip.install</code> line.</p>
     <p><input id="nm-q" type="search" placeholder="Search modules, for example png or esp32" aria-label="Search modules" autofocus>
     <span id="nm-count" role="status"></span></p>
 @@CARDS@@
