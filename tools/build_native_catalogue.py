@@ -103,13 +103,13 @@ def native_of(entry_name):
 
 
 def entry(name, summary, version, license_, source, release, repo, ref, installed,
-          archs, mpy, micropython, deps, published_by):
+          archs, mpy, micropython, deps, published_by, files=None):
     example, needs = example_of(repo, ref, name)
     return {
         "name": name, "summary": summary, "version": version, "license": license_,
         "source": source, "release": release, "mpy": mpy, "micropython": micropython,
         "archs": [{"arch": a, "boards": ARCHS.get(a, ""),
-                   "file": f"{name}-{a}.mpy"} for a in archs],
+                   "file": (files or {}).get(a, f"{name}-{a}.mpy")} for a in archs],
         "deps": [d[0] + (" " + d[1] if len(d) > 1 and d[1] != "latest" else "") for d in deps],
         "omip": installed, "example": example, "needs": needs,
         "differences": differences(repo, ref), "tested_boards": [],
@@ -130,7 +130,10 @@ def main():
         manifest = get_json(f"{ORG}/{name}/releases/latest/download/release-manifest.json")
         archs = native["archs"]
         if manifest:
-            built = {re.sub(rf"^{name}-|\.mpy$", "", a) for a in manifest["assets"]}
+            # A module with a Python wrapper publishes its native part as _<name>-<arch>.mpy.
+            files = {m.group(1): a for a in manifest["assets"]
+                     if (m := re.fullmatch(rf"_?{name}-(\w+)\.mpy", a))}
+            built = set(files)
             if built != set(archs):
                 print(f"{name}: index {sorted(archs)} differs from release {sorted(built)}; "
                       "listing only what both publish")
@@ -141,13 +144,20 @@ def main():
         else:
             ref = pins[name]["ref"]
             release = f"{ORG}/{pins[name]['repository'].split('/')[1]}/releases/tag/{ref}"
-            mp = None
+            mp, files = None, None
         entries.append(entry(name, pkg["description"], pkg["version"], pkg["license"],
                              f"{ORG}/{name}", release, name, ref, f"omip.install(\"{name}\")",
-                             archs, native["mpy"], mp, native["deps"], "release" if manifest else "library index"))
+                             archs, native["mpy"], mp, native["deps"], "release" if manifest else "library index", files))
 
     ref = pins["audiovorbis"]["ref"]
-    rel = get_json(f"https://api.github.com/repos/PyDevices/audiodsp/releases/tags/{ref}")
+    try:
+        rel = get_json(f"https://api.github.com/repos/PyDevices/audiodsp/releases/tags/{ref}")
+    except (urllib.error.URLError, OSError) as e:
+        rel = None
+        skipped.append(f"AudioDSP {ref}: its release could not be fetched ({e})")
+    else:
+        if rel is None:
+            skipped.append(f"AudioDSP {ref}: no release with that tag")
     assets = {a["name"] for a in rel["assets"]} if rel else set()
     found = {}
     for a in sorted(assets):
@@ -199,7 +209,7 @@ def card(e):
         rows = "".join(f"<li><code>{esc(a['arch'])}</code> <span>{esc(a['boards'])}</span></li>"
                        for a in e["archs"])
         builds = (f"<p>Downloadable builds, one file per architecture "
-                  f"(<code>{esc(e['name'])}-&lt;arch&gt;.mpy</code>). These are published files, "
+                  f"(<code>{esc(e['archs'][0]['file'].rsplit('-', 1)[0])}-&lt;arch&gt;.mpy</code>). These are published files, "
                   f"not a claim that a board was tested.</p><ul class=\"archs\">{rows}</ul>")
     else:
         builds = "<p>No build is published yet.</p>"

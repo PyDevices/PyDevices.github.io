@@ -60,7 +60,7 @@
   "version": "0.1.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/jpegio",
-  "release": "https://github.com/PyDevices/omnipython-builds/releases/tag/jpegio-v0.1.0",
+  "release": "https://github.com/PyDevices/jpegio/releases/tag/jpegio-v0.1.0",
   "mpy": "6.3",
   "micropython": null,
   "archs": [
@@ -101,22 +101,22 @@
  {
   "name": "picotts",
   "summary": "SVOX Pico text to speech as a native module for stock MicroPython",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/picotts",
-  "release": "https://github.com/PyDevices/omnipython-builds/releases/tag/picotts-v0.1.0",
+  "release": "https://github.com/PyDevices/picotts/releases/tag/v0.2.0",
   "mpy": "6.3",
-  "micropython": null,
+  "micropython": "v1.29.0",
   "archs": [
    {
     "arch": "x64",
     "boards": "desktop and the unix port",
-    "file": "picotts-x64.mpy"
+    "file": "_picotts-x64.mpy"
    },
    {
     "arch": "xtensawin",
     "boards": "ESP32, ESP32-S2, ESP32-S3",
-    "file": "picotts-xtensawin.mpy"
+    "file": "_picotts-xtensawin.mpy"
    }
   ],
   "deps": [],
@@ -125,7 +125,7 @@
   "needs": "a board with PSRAM and a speaker or I2S amplifier, firmware built with the picotts module, a board config with an audio_out role, and the en-US voice files in /lib/picotts/. On CPython, install omnipython-desktop and omnipython-audiodsp for the engine and voice.",
   "differences": null,
   "tested_boards": [],
-  "published_by": "library index"
+  "published_by": "release"
  },
  {
   "name": "pixelops",
@@ -133,7 +133,7 @@
   "version": "0.1.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/pixelops",
-  "release": "https://github.com/PyDevices/omnipython-builds/releases/tag/pixelops-v0.1.0",
+  "release": "https://github.com/PyDevices/pixelops/releases/tag/pixelops-v0.1.0",
   "mpy": "6.3",
   "micropython": null,
   "archs": [
@@ -218,12 +218,12 @@
  {
   "name": "pymunk",
   "summary": "2D rigid-body physics on Chipmunk2D with pymunk's API, as a native module for stock MicroPython. Import as pymunk.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/pymunk",
-  "release": "https://github.com/PyDevices/omnipython-builds/releases/tag/pymunk-v0.1.0",
+  "release": "https://github.com/PyDevices/pymunk/releases/tag/v0.2.0",
   "mpy": "6.3",
-  "micropython": null,
+  "micropython": "v1.29.0",
   "archs": [
    {
     "arch": "x64",
@@ -253,21 +253,21 @@
   ],
   "deps": [],
   "omip": "omip.install(\"pymunk\")",
-  "example": "# SPDX-FileCopyrightText: 2026 Brad Barnett\n#\n# SPDX-License-Identifier: MIT\nimport pymunk\n\nspace = pymunk.Space()\nspace.gravity = (0, 900)\n\nfloor = pymunk.Segment(space.static_body, (0, 200), (320, 200), 1)\nfloor.elasticity = 0.6\nspace.add(floor)\n\nball = pymunk.Body(1, pymunk.moment_for_circle(1, 0, 10))\nball.position = (160, 20)\nshape = pymunk.Circle(ball, 10)\nshape.elasticity = 0.6\nspace.add(ball, shape)\n\nfor tick in range(121):\n    if tick % 20 == 0:\n        print(\"t=%.2fs  y=%.1f\" % (tick / 60, ball.position.y))\n    space.step(1 / 60)",
-  "needs": null,
+  "example": "# SPDX-FileCopyrightText: 2026 Brad Barnett\n#\n# SPDX-License-Identifier: MIT\n\"\"\"Drop a ball on a floor and watch it bounce.\n\nMakes a pymunk space with gravity, a static floor and a bouncy ball, steps\nit 60 times a second for two seconds, and prints the ball's height every\nthird of a second. The ball falls, bounces once and comes to rest at\ny=189.1.\n\nNeeds: a MicroPython firmware built with pymunk, or ``pymunk.mpy`` on a\nstock one.\n\nRun it:\n\n    mpremote run pymunk_simpletest.py\n\nTested on: the MicroPython unix port, with pymunk built in and with\n``pymunk.mpy``.\n\"\"\"\n\nimport pymunk\n\n# A space whose gravity pulls down the screen, 900 pixels per second squared.\nspace = pymunk.Space()\nspace.gravity = (0, 900)\n\n# A static floor across a 320-pixel screen, 200 pixels down.\nfloor = pymunk.Segment(space.static_body, (0, 200), (320, 200), 1)\nfloor.elasticity = 0.6\nspace.add(floor)\n\n# A ball of mass 1 and radius 10, dropped from near the top.\nball = pymunk.Body(1, pymunk.moment_for_circle(1, 0, 10))\nball.position = (160, 20)\nshape = pymunk.Circle(ball, 10)\nshape.elasticity = 0.6\nspace.add(ball, shape)\n\n# Step the world 60 times a second and print the height three times a second.\nfor tick in range(121):\n    if tick % 20 == 0:\n        print(\"t=%.2fs  y=%.1f\" % (tick / 60, ball.position.y))\n    space.step(1 / 60)",
+  "needs": "a MicroPython firmware built with pymunk, or pymunk.mpy on a stock one.",
   "differences": null,
   "tested_boards": [],
-  "published_by": "library index"
+  "published_by": "release"
  },
  {
   "name": "qrio",
   "summary": "QR code reading with CircuitPython's qrio API, as a native module for stock MicroPython. Import as qrio.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/qrio",
-  "release": "https://github.com/PyDevices/qrio/releases/tag/qrio-v0.1.0",
+  "release": "https://github.com/PyDevices/qrio/releases/tag/v0.2.0",
   "mpy": "6.3",
-  "micropython": null,
+  "micropython": "v1.29.0",
   "archs": [
    {
     "arch": "x64",
@@ -301,17 +301,17 @@
   "needs": "MicroPython built with qrio, or qrio.mpy on a stock one, or CircuitPython built with CIRCUITPY_QRIO, or CPython with qrio installed (pip install . from a clone of this repository).",
   "differences": null,
   "tested_boards": [],
-  "published_by": "library index"
+  "published_by": "release"
  },
  {
   "name": "svgio",
   "summary": "SVG rendering to RGB565 and alpha as a native module for stock MicroPython; import as svgio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/svgio",
-  "release": "https://github.com/PyDevices/omnipython-builds/releases/tag/svgio-v0.1.0",
+  "release": "https://github.com/PyDevices/svgio/releases/tag/v0.2.0",
   "mpy": "6.3",
-  "micropython": null,
+  "micropython": "v1.29.0",
   "archs": [
    {
     "arch": "x64",
@@ -341,11 +341,11 @@
   ],
   "deps": [],
   "omip": "omip.install(\"svgio\")",
-  "example": "# SPDX-FileCopyrightText: 2026 Brad Barnett\n#\n# SPDX-License-Identifier: MIT\n\"\"\"Draw one SVG icon at two sizes.\n\nParses a small heart icon with ``svgio.SvgDecoder``, draws its shape at\n16 and 32 pixels wide, and prints each one as text, so you can see it scale\nwithout a screen. The same ``decode()`` call fills an RGB565 buffer for a\ndisplay.\n\nNeeds: a MicroPython firmware built with svgio (``--modules svgio`` or\n``all``). On CPython, omnipython-desktop's ``svgio`` gives the same API\nover resvg.\n\nRun it:\n\n    mpremote run svgio_simpletest.py\n\nTested on: the MicroPython unix port, built with ``--modules svgio``.\n\"\"\"\n\nimport svgio\n\n# Change these to match your setup.\nSIZES = (16, 32)\n\nICON = b\"\"\"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <path fill=\"#e0245e\" d=\"M12 21 C5 15 2 11.5 2 8 A5 5 0 0 1 12 6 A5 5 0 0 1 22 8 C22 11.5 19 15 12 21 Z\"/>\n</svg>\"\"\"\n\n# Darker characters for more coverage.\nSHADES = \" .:-=+*#%@\"\n\ndecoder = svgio.SvgDecoder()\nfor size in SIZES:\n    width, height = decoder.open(ICON, width=size)\n    alpha = bytearray(width * height)\n    decoder.decode(None, alpha)\n    print(\"%dx%d:\" % (width, height))\n    for y in range(height):\n        row = alpha[y * width : (y + 1) * width]\n        print(\"\".join(SHADES[a * (len(SHADES) - 1) // 255] for a in row))",
-  "needs": "a MicroPython firmware built with svgio (--modules svgio or all). On CPython, omnipython-desktop's svgio gives the same API over resvg.",
+  "example": "# SPDX-FileCopyrightText: 2026 Brad Barnett\n#\n# SPDX-License-Identifier: MIT\n\"\"\"Draw one SVG icon at two sizes.\n\nParses a small heart icon with ``svgio.SvgDecoder``, draws its shape at\n16 and 32 pixels wide, and prints each one as text, so you can see it scale\nwithout a screen. The same ``decode()`` call fills an RGB565 buffer for a\ndisplay.\n\nNeeds: a MicroPython firmware built with svgio, or ``svgio.mpy`` on a stock\none. On CPython, omnipython-desktop's ``svgio`` gives the same API over\nresvg.\n\nRun it:\n\n    mpremote run svgio_simpletest.py\n\nTested on: the MicroPython unix port, with svgio built in.\n\"\"\"\n\nimport svgio\n\n# Change these to match your setup.\nSIZES = (16, 32)\n\nICON = b\"\"\"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <path fill=\"#e0245e\" d=\"M12 21 C5 15 2 11.5 2 8 A5 5 0 0 1 12 6 A5 5 0 0 1 22 8 C22 11.5 19 15 12 21 Z\"/>\n</svg>\"\"\"\n\n# Darker characters for more coverage.\nSHADES = \" .:-=+*#%@\"\n\ndecoder = svgio.SvgDecoder()\nfor size in SIZES:\n    width, height = decoder.open(ICON, width=size)\n    alpha = bytearray(width * height)\n    decoder.decode(None, alpha)\n    print(\"%dx%d:\" % (width, height))\n    for y in range(height):\n        row = alpha[y * width : (y + 1) * width]\n        print(\"\".join(SHADES[a * (len(SHADES) - 1) // 255] for a in row))",
+  "needs": "a MicroPython firmware built with svgio, or svgio.mpy on a stock one. On CPython, omnipython-desktop's svgio gives the same API over resvg.",
   "differences": null,
   "tested_boards": [],
-  "published_by": "library index"
+  "published_by": "release"
  },
  {
   "name": "tsmux",
@@ -353,7 +353,7 @@
   "version": "0.1.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/tsmux",
-  "release": "https://github.com/PyDevices/omnipython-builds/releases/tag/tsmux-v0.1.0",
+  "release": "https://github.com/PyDevices/tsmux/releases/tag/tsmux-v0.1.0",
   "mpy": "6.3",
   "micropython": null,
   "archs": [
@@ -394,12 +394,12 @@
  {
   "name": "ttfio",
   "summary": "TrueType glyph rendering as a native module for stock MicroPython; import as ttfio",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/ttfio",
-  "release": "https://github.com/PyDevices/ttfio/releases/tag/ttfio-v0.1.1",
+  "release": "https://github.com/PyDevices/ttfio/releases/tag/v0.2.0",
   "mpy": "6.3",
-  "micropython": null,
+  "micropython": "v1.29.0",
   "archs": [
    {
     "arch": "x64",
@@ -433,7 +433,7 @@
   "needs": "a MicroPython firmware built with ttfio, or ttfio.mpy on a stock one, or CPython with omnipython-desktop. The font is tests/data/icons20.ttf from this repository, ten Material Symbols icons; any TrueType font works if you change CHAR to one of its characters.",
   "differences": null,
   "tested_boards": [],
-  "published_by": "library index"
+  "published_by": "release"
  },
  {
   "name": "audiocore",
