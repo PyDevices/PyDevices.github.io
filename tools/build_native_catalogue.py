@@ -269,7 +269,10 @@ def tested_boards(records):
     for r in records:
         status = "<strong>Failed:</strong> " if r["result"] == "fail" else ""
         note = f" {esc(r['note'])}" if r.get("note") else ""
-        rows.append(f"<li>{status}<b>{esc(r['board'])}</b> &middot; <code>{esc(r['arch'])}</code> "
+        # A board config (display, pins) is worth naming when it isn't the firmware build itself.
+        config = (f" with <code>{esc(r['config'])}</code>"
+                  if r.get("config") and r["config"] not in r["firmware"] else "")
+        rows.append(f"<li>{status}<b>{esc(r['board'])}</b>{config} &middot; <code>{esc(r['arch'])}</code> "
                     f"&middot; {esc(r['firmware'])} &middot; {esc(r['module'])} {esc(r['version'])} "
                     f"&middot; {esc(r['date'])}. {esc(r['ran'])}{note}</li>")
     return '<p class="meta">Tested board configurations:</p><ul>' + "".join(rows) + "</ul>"
