@@ -109,8 +109,8 @@ else:
 </article>
 <article class="nm" id="jpegio" data-search="jpegio jpeg decoding and encoding as a native module for stock micropython; import as jpegio x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats">
 <h2>jpegio</h2><p>JPEG decoding and encoding as a native module for stock MicroPython; import as jpegio</p>
-<p class="meta">v0.1.0 &middot; .mpy 6.3 &middot; MIT &middot; <a href="https://github.com/PyDevices/jpegio">source</a> &middot; <a href="https://github.com/PyDevices/omnipython-builds/releases/tag/jpegio-v0.1.0">release</a></p>
-<p>Downloadable builds, one file per architecture (<code>jpegio-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> jpegio on MicroPython or CircuitPython, or CPython 3.12.3 with omnipython-desktop and Pillow.</p>
+<p class="meta">v0.2.0 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/jpegio">source</a> &middot; <a href="https://github.com/PyDevices/jpegio/releases/tag/v0.2.0">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>jpegio-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> jpegio on MicroPython or CircuitPython, or CPython 3.12.3 with omnipython-desktop and Pillow.</p><p><b>Differs from the firmware build:</b> One, deliberate: <code>decode()</code> takes a buffer or a callable instead of a <code>displayio.Bitmap</code>, and consequently has **no** <code>x1</code>/<code>y1</code>/<code>x2</code>/<code>y2</code> crop window and no <code>skip_source_index</code> / <code>skip_dest_index</code>. Those are <code>bitmaptools.blit</code> palette semantics that only make sense against a <code>displayio.Bitmap</code>; the <code>stride</code> keyword and the callable target are the replacements. Everything else — constructor, <code>open()</code> (positional-only, str/buffer/stream), the <code>(width, height)</code> return, <code>scale</code> 0..3, <code>x</code>/<code>y</code>, one-shot decode — follows CP&#x27;s <code>shared-bindings/jpegio</code>.</p>
 <h3>Install</h3><pre>import mip
 mip.install("omip", index="https://lib.omnipython.org")
 import omip
@@ -192,10 +192,10 @@ for scale in (0, 3):
         corner = pixels[width - 1, height - 1]
     print(&quot;Decoded %dx%d, bottom-right pixel 0x%04X&quot; % (width, height, corner))</pre></details>
 </article>
-<article class="nm" id="picotts" data-search="picotts svox pico text to speech as a native module for stock micropython x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3">
+<article class="nm" id="picotts" data-search="picotts svox pico text to speech as a native module for stock micropython x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv7emsp cortex-m4f and m7 with single-precision floats">
 <h2>picotts</h2><p>SVOX Pico text to speech as a native module for stock MicroPython</p>
-<p class="meta">v0.2.0 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/picotts">source</a> &middot; <a href="https://github.com/PyDevices/picotts/releases/tag/v0.2.0">release</a></p>
-<p>Downloadable builds, one file per architecture (<code>_picotts-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> a board with PSRAM and a speaker or I2S amplifier, firmware built with the picotts module, a board config with an audio_out role, and the en-US voice files in /lib/picotts/. On CPython, install omnipython-desktop and omnipython-audiodsp for the engine and voice.</p>
+<p class="meta">v0.2.1 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/picotts">source</a> &middot; <a href="https://github.com/PyDevices/picotts/releases/tag/v0.2.1">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>_picotts-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> a board with PSRAM and a speaker or I2S amplifier, picotts built into the firmware or installed as a native .mpy, a board config with an audio_out role, and the en-US voice files (see the README for where they go). On CPython, install omnipython-desktop and omnipython-audiodsp for the engine and voice.</p>
 <h3>Install</h3><pre>import mip
 mip.install("omip", index="https://lib.omnipython.org")
 import omip
@@ -210,10 +210,11 @@ renders 16 kHz speech, and the board&#x27;s audio output plays it. The output is
 opened at 16 kHz because it doesn&#x27;t resample. Each sentence prints how long it
 took to say.
 
-Needs: a board with PSRAM and a speaker or I2S amplifier, firmware built with
-the picotts module, a board config with an audio_out role, and the en-US voice
-files in /lib/picotts/. On CPython, install omnipython-desktop and
-omnipython-audiodsp for the engine and voice.
+Needs: a board with PSRAM and a speaker or I2S amplifier, picotts built into
+the firmware or installed as a native .mpy, a board config with an audio_out
+role, and the en-US voice files (see the README for where they go). On
+CPython, install omnipython-desktop and omnipython-audiodsp for the engine and
+voice.
 
 Run it:
     mcuctl run picotts_simpletest.py
@@ -254,8 +255,8 @@ tts.deinit()</pre></details>
 </article>
 <article class="nm" id="pixelops" data-search="pixelops software pixel buffer operations as a native module for stock micropython. import as pixelops. x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats">
 <h2>pixelops</h2><p>Software pixel buffer operations as a native module for stock MicroPython. Import as pixelops.</p>
-<p class="meta">v0.1.0 &middot; .mpy 6.3 &middot; MIT &middot; <a href="https://github.com/PyDevices/pixelops">source</a> &middot; <a href="https://github.com/PyDevices/omnipython-builds/releases/tag/pixelops-v0.1.0">release</a></p>
-<p>Downloadable builds, one file per architecture (<code>pixelops-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> a MicroPython firmware built with pixelops (--modules pixelops or all).</p>
+<p class="meta">v0.2.0 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/pixelops">source</a> &middot; <a href="https://github.com/PyDevices/pixelops/releases/tag/v0.2.0">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>pixelops-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> pixelops on MicroPython, built into the firmware or installed as the native .mpy.</p>
 <h3>Install</h3><pre>import mip
 mip.install("omip", index="https://lib.omnipython.org")
 import omip
@@ -273,14 +274,15 @@ where every pixel went.
 On the ESP32-P4 the chip&#x27;s Pixel Processing Accelerator does the work.
 Everywhere else the same calls run in software, with the same results.
 
-Needs: a MicroPython firmware built with pixelops (``--modules pixelops`` or
-``all``).
+Needs: pixelops on MicroPython, built into the firmware or installed as the
+native ``.mpy``.
 
 Run it:
 
     mpremote run pixelops_simpletest.py
 
-Tested on: the MicroPython unix port, built with ``--modules all``.
+Tested on: unix MicroPython v1.29.0, with pixelops built in and as the
+native ``.mpy``.
 &quot;&quot;&quot;
 
 import pixelops
@@ -560,8 +562,8 @@ for size in SIZES:
 </article>
 <article class="nm" id="tsmux" data-search="tsmux mpeg-ts and hls muxing for h.264 as a native module for stock micropython; import as tsmux x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats">
 <h2>tsmux</h2><p>MPEG-TS and HLS muxing for H.264 as a native module for stock MicroPython; import as tsmux</p>
-<p class="meta">v0.1.0 &middot; .mpy 6.3 &middot; MIT &middot; <a href="https://github.com/PyDevices/tsmux">source</a> &middot; <a href="https://github.com/PyDevices/omnipython-builds/releases/tag/tsmux-v0.1.0">release</a></p>
-<p>Downloadable builds, one file per architecture (<code>tsmux-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> an ESP32-P4 board, and firmware built with h264enc, tsmux, pixelops and pygraphics (--modules all has them all).</p>
+<p class="meta">v0.2.0 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/tsmux">source</a> &middot; <a href="https://github.com/PyDevices/tsmux/releases/tag/v0.2.0">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>tsmux-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> an ESP32-P4 board, and firmware built with h264enc, tsmux, pixelops and pygraphics (OmniPython firmware for the ESP32-P4 has them all).</p>
 <h3>Install</h3><pre>import mip
 mip.install("omip", index="https://lib.omnipython.org")
 import omip
@@ -582,7 +584,7 @@ A real stream serves the same playlist and segments over HTTP while the
 encoder runs; the Segmenter keeps the newest ones for that.
 
 Needs: an ESP32-P4 board, and firmware built with h264enc, tsmux, pixelops
-and pygraphics (``--modules all`` has them all).
+and pygraphics (OmniPython firmware for the ESP32-P4 has them all).
 
 Run it:
 
