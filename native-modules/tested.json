@@ -223,5 +223,118 @@
     "result": "fail",
     "ran": "Imports, but glyph(0xE8B8, 20) rejected px=20 as out of range and render raised MemoryError.",
     "note": "Same call passes on the ESP32-P4. The stock firmware is built soft-float, and an armv7emsp file needs hard-float firmware (RP2350 firmware from MicroPython commit 7dea2c1e)."
+  },
+  {
+    "module": "gifio",
+    "board": "Unexpected Maker FeatherS3",
+    "config": "pitft_hx8357_featherwing_on_feathers3",
+    "firmware": "MicroPython v1.29.0, official UM_FEATHERS3",
+    "arch": "xtensawin",
+    "version": "v0.2.0",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Wrote and read back an 8-frame 64x32 GIF (17,249 B); every pixel matched, and it played on the panel."
+  },
+  {
+    "module": "jpegio",
+    "board": "Unexpected Maker FeatherS3",
+    "config": "pitft_hx8357_featherwing_on_feathers3",
+    "firmware": "MicroPython v1.29.0, official UM_FEATHERS3",
+    "arch": "xtensawin",
+    "version": "v0.2.0",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Decoded red, green, blue and white quadrants and a 1/4 scale; an encode and decode round trip was within 1 of 31 per channel; drawn on the panel."
+  },
+  {
+    "module": "pixelops",
+    "board": "Unexpected Maker FeatherS3",
+    "config": "pitft_hx8357_featherwing_on_feathers3",
+    "firmware": "MicroPython v1.29.0, official UM_FEATHERS3",
+    "arch": "xtensawin",
+    "version": "v0.2.0",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Scaled 4x2 to 8x4 and rotated 90 degrees exactly; mirror and RGB565 to BGR888 and GS8 conversion correct; fill raises OSError off the P4, as documented."
+  },
+  {
+    "module": "pngio",
+    "board": "Unexpected Maker FeatherS3",
+    "config": "pitft_hx8357_featherwing_on_feathers3",
+    "firmware": "MicroPython v1.29.0, official UM_FEATHERS3",
+    "arch": "xtensawin",
+    "version": "v0.2.0",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Round-tripped a 120x80 image exactly (768 B PNG); a Pillow-made PNG and GS8 decoded correctly; drawn on the panel."
+  },
+  {
+    "module": "pymunk",
+    "board": "Unexpected Maker FeatherS3",
+    "config": "pitft_hx8357_featherwing_on_feathers3",
+    "firmware": "MicroPython v1.29.0, official UM_FEATHERS3",
+    "arch": "xtensawin",
+    "version": "v0.2.0",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "A ball came to rest at y=189.1 (expected 189), six boxes settled and a pendulum swung; 600 steps took 28 ms; drawn on the panel.",
+    "note": "Loaded alone it fits; loaded in one session with all the other modules, it doesn't always."
+  },
+  {
+    "module": "qrio",
+    "board": "Unexpected Maker FeatherS3",
+    "config": "pitft_hx8357_featherwing_on_feathers3",
+    "firmware": "MicroPython v1.29.0, official UM_FEATHERS3",
+    "arch": "xtensawin",
+    "version": "v0.2.0",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Decoded seven codes (numeric, alphanumeric, URL, Wi-Fi, UTF-8, binary, version 17) with their payloads and corners; a Wi-Fi code drawn on the panel."
+  },
+  {
+    "module": "svgio",
+    "board": "Unexpected Maker FeatherS3",
+    "config": "pitft_hx8357_featherwing_on_feathers3",
+    "firmware": "MicroPython v1.29.0, official UM_FEATHERS3",
+    "arch": "xtensawin",
+    "version": "v0.2.0",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Rendered a rectangle exactly and a heart at 16 and 32 px with symmetric coverage; rotated boxes had the right sizes; drawn on the panel.",
+    "note": "Loaded alone it fits; loaded in one session with all the other modules, it doesn't always."
+  },
+  {
+    "module": "tsmux",
+    "board": "Unexpected Maker FeatherS3",
+    "config": "pitft_hx8357_featherwing_on_feathers3",
+    "firmware": "MicroPython v1.29.0, official UM_FEATHERS3",
+    "arch": "xtensawin",
+    "version": "v0.2.0",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Muxed 90 access units into two segments with a playlist; ffprobe read both as 160x96 H.264 at 30 fps. Live H.264 encoding is not available on stock firmware."
+  },
+  {
+    "module": "ttfio",
+    "board": "Unexpected Maker FeatherS3",
+    "config": "pitft_hx8357_featherwing_on_feathers3",
+    "firmware": "MicroPython v1.29.0, official UM_FEATHERS3",
+    "arch": "xtensawin",
+    "version": "v0.2.0",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Rendered the gear glyph at 20 px (16x16, 131 ink pixels) with the expected metrics; buffer render identical; drawn on the panel."
+  },
+  {
+    "module": "picotts",
+    "board": "Unexpected Maker FeatherS3",
+    "config": "pitft_hx8357_featherwing_on_feathers3",
+    "firmware": "MicroPython v1.29.0, official UM_FEATHERS3",
+    "arch": "xtensawin",
+    "version": "v0.2.1",
+    "date": "2026-12-31",
+    "result": "fail",
+    "ran": "Import raised MemoryError allocating 144,880 bytes.",
+    "note": "The xtensawin engine needs one free block of executable memory that size; this firmware's largest is 98,304 B (254,168 B total, about 150 KB free), after a soft or hard reset. The board's 8 MB of PSRAM isn't involved."
   }
 ]
