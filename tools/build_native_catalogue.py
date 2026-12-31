@@ -70,29 +70,31 @@ def get_text(url):
 
 
 def example_of(repo, ref, name):
-    """The module's simpletest and the hardware it says it needs."""
-    for r in (ref, "main"):
-        text = get_text(f"{RAW}/{repo}/{r}/examples/{name}_simpletest.py")
-        if text:
-            break
-    else:
+    """The module's simpletest at its release, and the hardware it says it needs.
+
+    The Needs: paragraph comes from main when main has the example, so a
+    corrected requirement shows without waiting for the next release.
+    """
+    texts = {r: get_text(f"{RAW}/{repo}/{r}/examples/{name}_simpletest.py") for r in (ref, "main")}
+    text = texts[ref] or texts["main"]
+    if not text:
         return None, None
-    needs = re.search(r"^Needs:(.*?)(?:\n\s*\n|\"\"\")", text, re.S | re.M)
+    needs = re.search(r"^Needs:(.*?)(?:\n\s*\n|\"\"\")", texts["main"] or text, re.S | re.M)
     needs = " ".join(needs.group(1).replace("``", "").split()) if needs else None
     return text.rstrip(), needs
 
 
 def differences(repo, ref):
-    """What a README section about differences says: a list of bullets or a paragraph."""
+    """A README section about differences: its heading, and a list of bullets or a paragraph."""
     text = get_text(f"{RAW}/{repo}/{ref}/README.md") or ""
-    m = re.search(r"^#+ [^\n]*differ[^\n]*\n+(.+?)(?=^#|\Z)", text, re.S | re.M | re.I)
+    m = re.search(r"^#+ ([^\n]*differ[^\n]*)\n+(.+?)(?=^#|\Z)", text, re.S | re.M | re.I)
     if not m:
         return None
-    body = m.group(1).strip()
+    heading, body = m.group(1).strip(), m.group(2).strip()
     if re.match(r"[-*] ", body):
         items = re.split(r"^[-*] ", body, flags=re.M)[1:]
-        return [" ".join(i.split()) for i in items]
-    return " ".join(body.split("\n\n")[0].split())
+        return {"heading": heading, "items": [" ".join(i.split()) for i in items]}
+    return {"heading": heading, "text": " ".join(body.split("\n\n")[0].split())}
 
 
 def native_of(entry_name):
@@ -278,6 +280,23 @@ def tested_boards(records):
     return '<p class="meta">Tested board configurations:</p><ul>' + "".join(rows) + "</ul>"
 
 
+def inline(text):
+    """Escape README text and render its code spans, bold, italics and links."""
+    parts = re.split(r"(`[^`]+`)", text)
+    out = []
+    for part in parts:
+        if part.startswith("`") and part.endswith("`") and len(part) > 1:
+            out.append(f"<code>{html.escape(part[1:-1])}</code>")
+            continue
+        t = html.escape(part)
+        t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', t)
+        t = re.sub(r"\[([^\]]+)\]\([^)\s]+\)", r"\1", t)
+        t = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", t)
+        t = re.sub(r"(?<![\w*])\*([^*\s][^*]*)\*(?![\w*])", r"<i>\1</i>", t)
+        out.append(t)
+    return "".join(out)
+
+
 def card(e):
     esc = html.escape
     if e.get("pure_python"):
@@ -303,14 +322,12 @@ def card(e):
     if e["needs"]:
         extras += f"<p><b>Needs:</b> {esc(e['needs'])}</p>"
     if e["differences"]:
-        def code(t):
-            return re.sub(r"`([^`]+)`", r"<code>\1</code>", esc(t))
         d = e["differences"]
-        if isinstance(d, list):
-            d = "<ul>" + "".join(f"<li>{code(i)}</li>" for i in d) + "</ul>"
+        label = f"<b>{esc(d['heading'])}:</b>"
+        if "items" in d:
+            extras += f"<p>{label}</p><ul>" + "".join(f"<li>{inline(i)}</li>" for i in d["items"]) + "</ul>"
         else:
-            d = code(d)
-        extras += f"<p><b>Differs from the firmware build:</b></p>{d}" if d.startswith("<ul>") else f"<p><b>Differs from the firmware build:</b> {d}</p>"
+            extras += f"<p>{label} {inline(d['text'])}</p>"
     versions = f"v{esc(e['version'])}" + (f" &middot; .mpy {esc(e['mpy'])}" if e["mpy"] else "")
     if e["micropython"]:
         versions += f" &middot; MicroPython {esc(e['micropython'])}"
