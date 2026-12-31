@@ -263,10 +263,13 @@ def page(entries):
 
 
 def tested_boards(records):
-    """Show what ran on each board, with failures marked."""
+    """A one-line count of board results, and the full list to open."""
     if not records:
-        return '<p class="meta">Tested board configurations: none recorded.</p>'
+        return '<p class="meta">Board results: none recorded yet.</p>', ""
     esc = html.escape
+    passed = sum(r["result"] == "pass" for r in records)
+    failed = len(records) - passed
+    count = f"{passed} pass" + (f", {failed} failed" if failed else "")
     rows = []
     for r in records:
         status = "<strong>Failed:</strong> " if r["result"] == "fail" else ""
@@ -277,7 +280,7 @@ def tested_boards(records):
         rows.append(f"<li>{status}<b>{esc(r['board'])}</b>{config} &middot; <code>{esc(r['arch'])}</code> "
                     f"&middot; {esc(r['firmware'])} &middot; {esc(r['module'])} {esc(r['version'])} "
                     f"&middot; {esc(r['date'])}. {esc(r['ran'])}{note}</li>")
-    return '<p class="meta">Tested board configurations:</p><ul>' + "".join(rows) + "</ul>"
+    return "", f"<details><summary>Board results: {count}</summary><ul>{''.join(rows)}</ul></details>"
 
 
 def inline(text):
@@ -298,49 +301,52 @@ def inline(text):
 
 
 def card(e):
+    """One module: what a reader needs to choose it is shown, the rest opens."""
     esc = html.escape
     if e.get("pure_python"):
-        builds = "<p>Pure Python: one set of files for every board, no per-architecture build.</p>"
+        archs = "Pure Python: one set of files for every board"
+        builds = ""
     elif e["archs"]:
+        archs = "Builds: " + " &middot; ".join(f"<code>{esc(a['arch'])}</code>" for a in e["archs"])
         rows = "".join(f"<li><code>{esc(a['arch'])}</code> <span>{esc(a['boards'])}</span></li>"
                        for a in e["archs"])
-        builds = (f"<p>Downloadable builds, one file per architecture "
+        builds = (f"<details><summary>Builds</summary><p>One file per architecture "
                   f"(<code>{esc(e['archs'][0]['file'].rsplit('-', 1)[0])}-&lt;arch&gt;.mpy</code>). These are published files, "
-                  f"not a claim that a board was tested.</p><ul class=\"archs\">{rows}</ul>")
+                  f"not a claim that a board was tested.</p><ul class=\"archs\">{rows}</ul></details>")
     else:
-        builds = "<p>No build is published yet.</p>"
+        archs, builds = "No build is published yet", ""
     if e["omip"]:
-        install = ("<pre>import mip\nmip.install(\"omip\", index=\"https://lib.omnipython.org\")\n"
-                   f"import omip\n{esc(e['omip'])}</pre>"
-                   "<p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, "
-                   "which picks the build that fits your board.</p>")
+        install = f"<pre class=\"install\">{esc(e['omip'])}</pre>"
     else:
         install = (f"<p>Download the file for your architecture from <a href=\"{esc(e['release'])}\">the release</a> "
                    f"and copy it to your board's <code>lib</code> folder as <code>{esc(e['name'])}.mpy</code>. "
                    "<code>omip</code> does not install it yet.</p>")
-    extras = ""
+    deps = ", ".join(f"<code>{esc(d)}</code>" for d in e["deps"]) or "none"
+    needs = f"<p><b>Depends on:</b> {deps}</p>"
     if e["needs"]:
-        extras += f"<p><b>Needs:</b> {esc(e['needs'])}</p>"
+        needs += f"<p><b>Needs:</b> {esc(e['needs'])}</p>"
     if e["differences"]:
         d = e["differences"]
         label = f"<b>{esc(d['heading'])}:</b>"
         if "items" in d:
-            extras += f"<p>{label}</p><ul>" + "".join(f"<li>{inline(i)}</li>" for i in d["items"]) + "</ul>"
+            needs += f"<p>{label}</p><ul>" + "".join(f"<li>{inline(i)}</li>" for i in d["items"]) + "</ul>"
         else:
-            extras += f"<p>{label} {inline(d['text'])}</p>"
+            needs += f"<p>{label} {inline(d['text'])}</p>"
+    title = "Needs and differences" if e["differences"] else "Needs"
+    needs = f"<details><summary>{title}</summary>{needs}</details>"
     versions = f"v{esc(e['version'])}" + (f" &middot; .mpy {esc(e['mpy'])}" if e["mpy"] else "")
     if e["micropython"]:
         versions += f" &middot; MicroPython {esc(e['micropython'])}"
-    deps = ", ".join(f"<code>{esc(d)}</code>" for d in e["deps"]) or "none"
+    no_results, results = tested_boards(e["tested_boards"])
     example = (f"<details><summary>Example</summary><pre>{esc(e['example'])}</pre></details>"
-               if e["example"] else f"<p>Examples: see the <a href=\"{esc(e['source'])}\">source repository</a>.</p>")
+               if e["example"] else f"<p class=\"meta\">Examples: see the <a href=\"{esc(e['source'])}\">source repository</a>.</p>")
     terms = " ".join([e["name"], e["summary"]] + [a["arch"] + " " + a["boards"] for a in e["archs"]] + e["deps"])
     return (f"<article class=\"nm\" id=\"{esc(e['name'])}\" data-search=\"{esc(terms.lower())}\">\n"
             f"<h2>{esc(e['name'])}</h2><p>{esc(e['summary'])}</p>\n"
             f"<p class=\"meta\">{versions} &middot; {esc(e['license'])} &middot; "
             f"<a href=\"{esc(e['source'])}\">source</a> &middot; <a href=\"{esc(e['release'])}\">release</a></p>\n"
-            f"{builds}{tested_boards(e['tested_boards'])}<p><b>Depends on:</b> {deps}</p>{extras}\n"
-            f"<h3>Install</h3>{install}\n{example}\n</article>")
+            f"<p class=\"meta\">{archs}</p>{no_results}{install}\n"
+            f"{results}{builds}{needs}{example}\n</article>")
 
 
 TEMPLATE = Path(__file__).with_name("native_catalogue_template.html").read_text()
