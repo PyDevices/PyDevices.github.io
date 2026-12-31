@@ -57,12 +57,12 @@
  {
   "name": "jpegio",
   "summary": "JPEG decoding and encoding as a native module for stock MicroPython; import as jpegio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/jpegio",
-  "release": "https://github.com/PyDevices/omnipython-builds/releases/tag/jpegio-v0.1.0",
+  "release": "https://github.com/PyDevices/jpegio/releases/tag/v0.2.0",
   "mpy": "6.3",
-  "micropython": null,
+  "micropython": "v1.29.0",
   "archs": [
    {
     "arch": "x64",
@@ -94,17 +94,17 @@
   "omip": "omip.install(\"jpegio\")",
   "example": "# SPDX-FileCopyrightText: 2026 Brad Barnett\n#\n# SPDX-License-Identifier: MIT\n\"\"\"Decode a JPEG at full size and as a thumbnail.\n\nWith an encoder, save a colour gradient as a JPEG and read it back.\nCircuitPython decodes a small red square included below.\n\nNeeds: jpegio on MicroPython or CircuitPython, or CPython 3.12.3 with\nomnipython-desktop and Pillow.\n\nRun it:\n\n    mpremote run jpegio_simpletest.py\n    mpremote cp :gradient.jpg .\n    python jpegio_simpletest.py\n\nTested on: CPython 3.12.3, unix MicroPython v1.30.0-preview.395 and\nCircuitPython 11.0.0.\n\"\"\"\n\nimport jpegio\n\n# Change these to match your setup.\nWIDTH = 64\nHEIGHT = 48\nQUALITY = 80  # 1 to 100\nFILENAME = \"gradient.jpg\"\n\n\ndef rgb565(red, green, blue):\n    return ((red & 0xF8) << 8) | ((green & 0xFC) << 3) | (blue >> 3)\n\n\nif hasattr(jpegio, \"JpegEncoder\"):\n    # Draw a red and green gradient in little-endian RGB565.\n    picture = bytearray(WIDTH * HEIGHT * 2)\n    for y in range(HEIGHT):\n        for x in range(WIDTH):\n            color = rgb565(x * 255 // WIDTH, y * 255 // HEIGHT, 64)\n            offset = (y * WIDTH + x) * 2\n            picture[offset] = color & 255\n            picture[offset + 1] = color >> 8\n    jpeg = jpegio.JpegEncoder(quality=QUALITY).encode(picture, WIDTH, HEIGHT)\n    with open(FILENAME, \"wb\") as file:\n        file.write(jpeg)\n    print(\"Saved\", len(jpeg), \"bytes to\", FILENAME)\n    source = FILENAME\nelse:\n    # CircuitPython decodes into a displayio bitmap.\n    import binascii\n    import displayio\n\n    source = binascii.a2b_base64(\n        b\"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRof\"\n        b\"Hh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwh\"\n        b\"MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAAR\"\n        b\"CAAQABADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAA\"\n        b\"AAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABgf/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oA\"\n        b\"DAMBAAIRAxEAPwCLAGVxf//Z\"\n    )\n\n# Reopen the JPEG for each decode. Scale 3 divides each dimension by eight.\ndecoder = jpegio.JpegDecoder()\nfor scale in (0, 3):\n    width, height = decoder.open(source)\n    width, height = width >> scale, height >> scale\n    if hasattr(jpegio, \"JpegEncoder\"):\n        pixels = bytearray(width * height * 2)\n        decoder.decode(pixels, scale)\n        corner = pixels[-2] | (pixels[-1] << 8)\n    else:\n        pixels = displayio.Bitmap(width, height, 65536)\n        decoder.decode(pixels, scale)\n        corner = pixels[width - 1, height - 1]\n    print(\"Decoded %dx%d, bottom-right pixel 0x%04X\" % (width, height, corner))",
   "needs": "jpegio on MicroPython or CircuitPython, or CPython 3.12.3 with omnipython-desktop and Pillow.",
-  "differences": null,
+  "differences": "One, deliberate: `decode()` takes a buffer or a callable instead of a `displayio.Bitmap`, and consequently has **no** `x1`/`y1`/`x2`/`y2` crop window and no `skip_source_index` / `skip_dest_index`. Those are `bitmaptools.blit` palette semantics that only make sense against a `displayio.Bitmap`; the `stride` keyword and the callable target are the replacements. Everything else \u2014 constructor, `open()` (positional-only, str/buffer/stream), the `(width, height)` return, `scale` 0..3, `x`/`y`, one-shot decode \u2014 follows CP's `shared-bindings/jpegio`.",
   "tested_boards": [],
-  "published_by": "library index"
+  "published_by": "release"
  },
  {
   "name": "picotts",
   "summary": "SVOX Pico text to speech as a native module for stock MicroPython",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "MIT",
   "source": "https://github.com/PyDevices/picotts",
-  "release": "https://github.com/PyDevices/picotts/releases/tag/v0.2.0",
+  "release": "https://github.com/PyDevices/picotts/releases/tag/v0.2.1",
   "mpy": "6.3",
   "micropython": "v1.29.0",
   "archs": [
@@ -117,12 +117,22 @@
     "arch": "xtensawin",
     "boards": "ESP32, ESP32-S2, ESP32-S3",
     "file": "_picotts-xtensawin.mpy"
+   },
+   {
+    "arch": "rv32imc",
+    "boards": "RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6",
+    "file": "_picotts-rv32imc.mpy"
+   },
+   {
+    "arch": "armv7emsp",
+    "boards": "Cortex-M4F and M7 with single-precision floats",
+    "file": "_picotts-armv7emsp.mpy"
    }
   ],
   "deps": [],
   "omip": "omip.install(\"picotts\")",
-  "example": "# SPDX-FileCopyrightText: 2026 PyDevices\n#\n# SPDX-License-Identifier: MIT\n\"\"\"Speak a few sentences through the board's speaker.\n\nText to speech on the board itself, with no network: the SVOX Pico engine\nrenders 16 kHz speech, and the board's audio output plays it. The output is\nopened at 16 kHz because it doesn't resample. Each sentence prints how long it\ntook to say.\n\nNeeds: a board with PSRAM and a speaker or I2S amplifier, firmware built with\nthe picotts module, a board config with an audio_out role, and the en-US voice\nfiles in /lib/picotts/. On CPython, install omnipython-desktop and\nomnipython-audiodsp for the engine and voice.\n\nRun it:\n    mcuctl run picotts_simpletest.py\n\nTested on: LilyGO T-Embed (ESP32-S3, 8 MB PSRAM), MicroPython 1.30.0-preview.\n\"\"\"\n\nimport time\n\nimport board_peripherals\nimport picotts\nfrom audiodev import AudioFormat\nfrom multimer import ticks_diff, ticks_ms\n\n# Change these to match your setup.\nVOLUME = 0.6  # 0.0 to 1.0\nSENTENCES = (\n    \"Hello from Micro Python.\",\n    \"This is the S VOX Pico voice.\",\n    \"Doctor Smith read 1,234 pages on the 1st of May.\",\n)\n\n# Open the speaker at the engine's rate, 16 kHz mono.\naudio = board_peripherals.audio_out(AudioFormat(16000, 1, 16))\n\n# Load the engine and the voice (about 2.5 MB of PSRAM).\ntts = picotts.TTS(audio)\ntts.volume = VOLUME\n\n# Say each sentence and print how long it took.\nfor text in SENTENCES:\n    start = ticks_ms()\n    tts.say(text)\n    print(\"%s %.2f s\" % (text, ticks_diff(ticks_ms(), start) / 1000))\n    time.sleep(0.5)\n\ntts.deinit()",
-  "needs": "a board with PSRAM and a speaker or I2S amplifier, firmware built with the picotts module, a board config with an audio_out role, and the en-US voice files in /lib/picotts/. On CPython, install omnipython-desktop and omnipython-audiodsp for the engine and voice.",
+  "example": "# SPDX-FileCopyrightText: 2026 PyDevices\n#\n# SPDX-License-Identifier: MIT\n\"\"\"Speak a few sentences through the board's speaker.\n\nText to speech on the board itself, with no network: the SVOX Pico engine\nrenders 16 kHz speech, and the board's audio output plays it. The output is\nopened at 16 kHz because it doesn't resample. Each sentence prints how long it\ntook to say.\n\nNeeds: a board with PSRAM and a speaker or I2S amplifier, picotts built into\nthe firmware or installed as a native .mpy, a board config with an audio_out\nrole, and the en-US voice files (see the README for where they go). On\nCPython, install omnipython-desktop and omnipython-audiodsp for the engine and\nvoice.\n\nRun it:\n    mcuctl run picotts_simpletest.py\n\nTested on: LilyGO T-Embed (ESP32-S3, 8 MB PSRAM), MicroPython 1.30.0-preview.\n\"\"\"\n\nimport time\n\nimport board_peripherals\nimport picotts\nfrom audiodev import AudioFormat\nfrom multimer import ticks_diff, ticks_ms\n\n# Change these to match your setup.\nVOLUME = 0.6  # 0.0 to 1.0\nSENTENCES = (\n    \"Hello from Micro Python.\",\n    \"This is the S VOX Pico voice.\",\n    \"Doctor Smith read 1,234 pages on the 1st of May.\",\n)\n\n# Open the speaker at the engine's rate, 16 kHz mono.\naudio = board_peripherals.audio_out(AudioFormat(16000, 1, 16))\n\n# Load the engine and the voice (about 2.5 MB of PSRAM).\ntts = picotts.TTS(audio)\ntts.volume = VOLUME\n\n# Say each sentence and print how long it took.\nfor text in SENTENCES:\n    start = ticks_ms()\n    tts.say(text)\n    print(\"%s %.2f s\" % (text, ticks_diff(ticks_ms(), start) / 1000))\n    time.sleep(0.5)\n\ntts.deinit()",
+  "needs": "a board with PSRAM and a speaker or I2S amplifier, picotts built into the firmware or installed as a native .mpy, a board config with an audio_out role, and the en-US voice files (see the README for where they go). On CPython, install omnipython-desktop and omnipython-audiodsp for the engine and voice.",
   "differences": null,
   "tested_boards": [],
   "published_by": "release"
@@ -130,12 +140,12 @@
  {
   "name": "pixelops",
   "summary": "Software pixel buffer operations as a native module for stock MicroPython. Import as pixelops.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/pixelops",
-  "release": "https://github.com/PyDevices/omnipython-builds/releases/tag/pixelops-v0.1.0",
+  "release": "https://github.com/PyDevices/pixelops/releases/tag/v0.2.0",
   "mpy": "6.3",
-  "micropython": null,
+  "micropython": "v1.29.0",
   "archs": [
    {
     "arch": "x64",
@@ -165,11 +175,11 @@
   ],
   "deps": [],
   "omip": "omip.install(\"pixelops\")",
-  "example": "# SPDX-FileCopyrightText: 2026 Brad Barnett\n#\n# SPDX-License-Identifier: MIT\n\"\"\"Scale and rotate a small picture, and print the result.\n\nBuilds a 4x2 picture with a different colour in each pixel, then uses\n``pixelops.srm`` to double its size and to turn it a quarter turn. Each\nresult is printed as a grid of letters, one per pixel, so you can see\nwhere every pixel went.\n\nOn the ESP32-P4 the chip's Pixel Processing Accelerator does the work.\nEverywhere else the same calls run in software, with the same results.\n\nNeeds: a MicroPython firmware built with pixelops (``--modules pixelops`` or\n``all``).\n\nRun it:\n\n    mpremote run pixelops_simpletest.py\n\nTested on: the MicroPython unix port, built with ``--modules all``.\n\"\"\"\n\nimport pixelops\n\n# Eight RGB565 colours, and a letter to print for each.\nCOLORS = (\n    (0xF800, \"R\"), (0x07E0, \"G\"), (0x001F, \"B\"), (0xFFFF, \"W\"),\n    (0xFFE0, \"Y\"), (0x07FF, \"C\"), (0xF81F, \"M\"), (0x0000, \"K\"),\n)\nLETTERS = dict(COLORS)\n\n\ndef show(title, buf, width, height):\n    print(title)\n    for y in range(height):\n        row = \"\"\n        for x in range(width):\n            i = (y * width + x) * 2\n            row += LETTERS.get(buf[i] | (buf[i + 1] << 8), \"?\")\n        print(\"  \" + row)\n\n\n# Build a 4x2 picture, one colour per pixel.\nwidth, height = 4, 2\nsource = bytearray()\nfor color, _ in COLORS:\n    source += bytes((color & 0xFF, color >> 8))\nshow(\"The picture, 4x2:\", source, width, height)\n\n# Scale it to twice the size. Each pixel becomes a 2x2 block.\nbig = bytearray(width * 2 * height * 2 * 2)\npixelops.srm(source, width, height, big, width * 2, height * 2)\nshow(\"Scaled to 8x4:\", big, width * 2, height * 2)\n\n# Turn it a quarter turn counter-clockwise. Width and height swap.\nturned = bytearray(width * height * 2)\npixelops.srm(source, width, height, turned, height, width, rotate=90)\nshow(\"Turned 90 degrees, now 2x4:\", turned, height, width)",
-  "needs": "a MicroPython firmware built with pixelops (--modules pixelops or all).",
+  "example": "# SPDX-FileCopyrightText: 2026 Brad Barnett\n#\n# SPDX-License-Identifier: MIT\n\"\"\"Scale and rotate a small picture, and print the result.\n\nBuilds a 4x2 picture with a different colour in each pixel, then uses\n``pixelops.srm`` to double its size and to turn it a quarter turn. Each\nresult is printed as a grid of letters, one per pixel, so you can see\nwhere every pixel went.\n\nOn the ESP32-P4 the chip's Pixel Processing Accelerator does the work.\nEverywhere else the same calls run in software, with the same results.\n\nNeeds: pixelops on MicroPython, built into the firmware or installed as the\nnative ``.mpy``.\n\nRun it:\n\n    mpremote run pixelops_simpletest.py\n\nTested on: unix MicroPython v1.29.0, with pixelops built in and as the\nnative ``.mpy``.\n\"\"\"\n\nimport pixelops\n\n# Eight RGB565 colours, and a letter to print for each.\nCOLORS = (\n    (0xF800, \"R\"), (0x07E0, \"G\"), (0x001F, \"B\"), (0xFFFF, \"W\"),\n    (0xFFE0, \"Y\"), (0x07FF, \"C\"), (0xF81F, \"M\"), (0x0000, \"K\"),\n)\nLETTERS = dict(COLORS)\n\n\ndef show(title, buf, width, height):\n    print(title)\n    for y in range(height):\n        row = \"\"\n        for x in range(width):\n            i = (y * width + x) * 2\n            row += LETTERS.get(buf[i] | (buf[i + 1] << 8), \"?\")\n        print(\"  \" + row)\n\n\n# Build a 4x2 picture, one colour per pixel.\nwidth, height = 4, 2\nsource = bytearray()\nfor color, _ in COLORS:\n    source += bytes((color & 0xFF, color >> 8))\nshow(\"The picture, 4x2:\", source, width, height)\n\n# Scale it to twice the size. Each pixel becomes a 2x2 block.\nbig = bytearray(width * 2 * height * 2 * 2)\npixelops.srm(source, width, height, big, width * 2, height * 2)\nshow(\"Scaled to 8x4:\", big, width * 2, height * 2)\n\n# Turn it a quarter turn counter-clockwise. Width and height swap.\nturned = bytearray(width * height * 2)\npixelops.srm(source, width, height, turned, height, width, rotate=90)\nshow(\"Turned 90 degrees, now 2x4:\", turned, height, width)",
+  "needs": "pixelops on MicroPython, built into the firmware or installed as the native .mpy.",
   "differences": null,
   "tested_boards": [],
-  "published_by": "library index"
+  "published_by": "release"
  },
  {
   "name": "pngio",
@@ -350,12 +360,12 @@
  {
   "name": "tsmux",
   "summary": "MPEG-TS and HLS muxing for H.264 as a native module for stock MicroPython; import as tsmux",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/tsmux",
-  "release": "https://github.com/PyDevices/omnipython-builds/releases/tag/tsmux-v0.1.0",
+  "release": "https://github.com/PyDevices/tsmux/releases/tag/v0.2.0",
   "mpy": "6.3",
-  "micropython": null,
+  "micropython": "v1.29.0",
   "archs": [
    {
     "arch": "x64",
@@ -385,11 +395,11 @@
   ],
   "deps": [],
   "omip": "omip.install(\"tsmux\")",
-  "example": "# SPDX-FileCopyrightText: 2026 Brad Barnett\n#\n# SPDX-License-Identifier: MIT\n\"\"\"Cut live video into HLS segments that any player can stream.\n\nEncodes four seconds of a white square crossing a blue background with\nh264enc, and hands each frame to ``tsmux.Segmenter``, which packs them\ninto one-second MPEG-TS segments and keeps a playlist of them. At the\nend it writes the playlist and the segments it finished to the filesystem:\nthree of them, since the last second has no keyframe after it to close it.\nCopy them to your computer and play the playlist with ffplay or VLC.\n\nA real stream serves the same playlist and segments over HTTP while the\nencoder runs; the Segmenter keeps the newest ones for that.\n\nNeeds: an ESP32-P4 board, and firmware built with h264enc, tsmux, pixelops\nand pygraphics (``--modules all`` has them all).\n\nRun it:\n\n    mpremote run tsmux_simpletest.py\n    mpremote cp :stream.m3u8 :seg0.ts :seg1.ts :seg2.ts .\n    ffplay stream.m3u8\n\nTested on: an ESP32-P4 board with ESP32-C6 Wi-Fi (``ESP32_GENERIC_P4``,\n``C6_WIFI``), MicroPython 1.30 preview built with ``--modules all``.\n\"\"\"\n\nimport h264enc\nimport tsmux\nfrom pygraphics import RGB565, FrameBuffer\n\n# Change these to match your setup.\nWIDTH = 320  # a multiple of 16\nHEIGHT = 240  # a multiple of 16\nFPS = 30\nSECONDS = 4\nBOX = 48\n\n# RGB565 colours.\nBLUE = 0x001F\nWHITE = 0xFFFF\n\n# A frame buffer to draw into, and pygraphics to draw on it.\nframe = bytearray(WIDTH * HEIGHT * 2)\ncanvas = FrameBuffer(frame, WIDTH, HEIGHT, RGB565)\n\n# A keyframe every second, so every one-second segment can start with one.\nencoder = h264enc.Encoder(WIDTH, HEIGHT, fps=FPS, gop=FPS)\nsegmenter = tsmux.Segmenter(segments=3, target=1000)\n\nframes = FPS * SECONDS\nfor n in range(frames):\n    # Draw the frame: background first, then the square.\n    canvas.fill(BLUE)\n    x = n * (WIDTH - BOX) // frames\n    y = (HEIGHT - BOX) // 2\n    canvas.fill_rect(x, y, BOX, BOX, WHITE)\n\n    # Encode it and add it to the stream. Timestamps count 90 kHz ticks.\n    access_unit = encoder.encode(frame)\n    if segmenter.add(access_unit, n * 90000 // FPS, encoder.keyframe):\n        print(\"Finished a segment; holding %d\" % segmenter.count)\n\nencoder.close()\n\n# Write the playlist and each segment it lists.\nwith open(\"stream.m3u8\", \"w\") as f:\n    f.write(segmenter.playlist())\nfor n in range(segmenter.first, segmenter.first + segmenter.count):\n    with open(\"seg%d.ts\" % n, \"wb\") as f:\n        f.write(segmenter.segment(n))\nprint(\"Wrote stream.m3u8 and %d segments\" % segmenter.count)",
-  "needs": "an ESP32-P4 board, and firmware built with h264enc, tsmux, pixelops and pygraphics (--modules all has them all).",
+  "example": "# SPDX-FileCopyrightText: 2026 Brad Barnett\n#\n# SPDX-License-Identifier: MIT\n\"\"\"Cut live video into HLS segments that any player can stream.\n\nEncodes four seconds of a white square crossing a blue background with\nh264enc, and hands each frame to ``tsmux.Segmenter``, which packs them\ninto one-second MPEG-TS segments and keeps a playlist of them. At the\nend it writes the playlist and the segments it finished to the filesystem:\nthree of them, since the last second has no keyframe after it to close it.\nCopy them to your computer and play the playlist with ffplay or VLC.\n\nA real stream serves the same playlist and segments over HTTP while the\nencoder runs; the Segmenter keeps the newest ones for that.\n\nNeeds: an ESP32-P4 board, and firmware built with h264enc, tsmux, pixelops\nand pygraphics (OmniPython firmware for the ESP32-P4 has them all).\n\nRun it:\n\n    mpremote run tsmux_simpletest.py\n    mpremote cp :stream.m3u8 :seg0.ts :seg1.ts :seg2.ts .\n    ffplay stream.m3u8\n\nTested on: an ESP32-P4 board with ESP32-C6 Wi-Fi (``ESP32_GENERIC_P4``,\n``C6_WIFI``), MicroPython 1.30 preview built with ``--modules all``.\n\"\"\"\n\nimport h264enc\nimport tsmux\nfrom pygraphics import RGB565, FrameBuffer\n\n# Change these to match your setup.\nWIDTH = 320  # a multiple of 16\nHEIGHT = 240  # a multiple of 16\nFPS = 30\nSECONDS = 4\nBOX = 48\n\n# RGB565 colours.\nBLUE = 0x001F\nWHITE = 0xFFFF\n\n# A frame buffer to draw into, and pygraphics to draw on it.\nframe = bytearray(WIDTH * HEIGHT * 2)\ncanvas = FrameBuffer(frame, WIDTH, HEIGHT, RGB565)\n\n# A keyframe every second, so every one-second segment can start with one.\nencoder = h264enc.Encoder(WIDTH, HEIGHT, fps=FPS, gop=FPS)\nsegmenter = tsmux.Segmenter(segments=3, target=1000)\n\nframes = FPS * SECONDS\nfor n in range(frames):\n    # Draw the frame: background first, then the square.\n    canvas.fill(BLUE)\n    x = n * (WIDTH - BOX) // frames\n    y = (HEIGHT - BOX) // 2\n    canvas.fill_rect(x, y, BOX, BOX, WHITE)\n\n    # Encode it and add it to the stream. Timestamps count 90 kHz ticks.\n    access_unit = encoder.encode(frame)\n    if segmenter.add(access_unit, n * 90000 // FPS, encoder.keyframe):\n        print(\"Finished a segment; holding %d\" % segmenter.count)\n\nencoder.close()\n\n# Write the playlist and each segment it lists.\nwith open(\"stream.m3u8\", \"w\") as f:\n    f.write(segmenter.playlist())\nfor n in range(segmenter.first, segmenter.first + segmenter.count):\n    with open(\"seg%d.ts\" % n, \"wb\") as f:\n        f.write(segmenter.segment(n))\nprint(\"Wrote stream.m3u8 and %d segments\" % segmenter.count)",
+  "needs": "an ESP32-P4 board, and firmware built with h264enc, tsmux, pixelops and pygraphics (OmniPython firmware for the ESP32-P4 has them all).",
   "differences": null,
   "tested_boards": [],
-  "published_by": "library index"
+  "published_by": "release"
  },
  {
   "name": "ttfio",
