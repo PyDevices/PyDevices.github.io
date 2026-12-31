@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>try{if(localStorage.getItem('omnipython-theme')==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}</script>
+  <title>Native Modules for MicroPython</title>
+  <meta name="description" content="Search the native modules you can install on stock MicroPython: what each does, the architectures it is built for, and how to install it.">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/chrome/site.css">
+  <style>
+    .nm { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin: 1rem 0; background: var(--panel); }
+    .nm[hidden] { display: none; }
+    .nm h2 { margin: 0 0 .25rem; }
+    .nm pre { overflow-x: auto; padding: .75rem; background: var(--bg-soft); border-radius: 8px; }
+    .meta { color: var(--muted); }
+    .archs { columns: 2; }
+    .archs span { color: var(--muted); }
+    #nm-q { width: 100%; max-width: 32rem; padding: .6rem .9rem; font: inherit; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--bg-soft); color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div id="pydevices-site-header"></div>
+  <main class="wrap">
+    <h1>Native Modules for MicroPython</h1>
+    <p>Compiled modules you can add to stock MicroPython without building firmware. Each build is a published <code>.mpy</code> file for one CPU architecture. Install with <code>omip</code>, which picks the file that fits your board. Writing your own? The <a href="https://github.com/PyDevices/micropython-natmod">native module kit</a> builds these.</p>
+    <p><input id="nm-q" type="search" placeholder="Search modules, for example png or esp32" aria-label="Search modules" autofocus>
+    <span id="nm-count" role="status"></span></p>
+<article class="nm" id="gifio" data-search="gifio animated gif reading and writing for rgb565 buffers, as a native module for stock micropython; import as gifio x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats">
+<h2>gifio</h2><p>Animated GIF reading and writing for RGB565 buffers, as a native module for stock MicroPython; import as gifio</p>
+<p class="meta">v0.2.0 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/gifio">source</a> &middot; <a href="https://github.com/PyDevices/gifio/releases/tag/v0.2.0">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>gifio-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> a MicroPython firmware built with gifio, or gifio.mpy on a stock one.</p><p><b>Differs from the firmware build:</b></p><ul><li><code>bitmap</code> is a <code>bytearray</code> of native-order RGB565, not a <code>displayio.Bitmap</code>. CircuitPython&#x27;s default bitmap holds the same colours byte-swapped.</li><li><code>palette</code> is always <code>None</code>, and there is no <code>use_palette</code> argument.</li><li>CircuitPython keeps its own <code>gifio</code>: this module is for MicroPython, and nothing here describes that one.</li><li><code>OnDiskGif</code> takes a path or an open file. Frames that ask to be removed to the background or restored are, which CircuitPython leaves in place, and each pass starts on an empty canvas.</li><li><code>frame_count</code>, <code>duration</code>, <code>min_delay</code> and <code>max_delay</code> use the delays <code>next_frame()</code> returns, so they add up.</li><li>A truncated or corrupt file raises <code>ValueError</code> where CircuitPython plays what it can.</li><li><code>colorspace</code> is one of the constants above, not a <code>displayio.Colorspace</code>.</li><li>A <code>BGR565</code> frame is written with each colour in its own channel.</li><li><code>add_frame()</code> rounds <code>delay</code> to the nearest hundredth, not down, and writes straight to the file where CircuitPython buffers a whole frame.</li><li><code>GifWriter</code> takes a path as well as an open file.</li></ul>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;gifio&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Write a short animated GIF, then play it back.
+
+Draws a white bar that steps across a blue background, one frame per
+step, and saves the frames with ``gifio.GifWriter``. Then it opens the
+file with ``gifio.OnDiskGif``, plays every frame and checks each one
+against what was drawn. A GIF from GifWriter has 128 colours, so the
+picture uses ones that come back exactly.
+
+Needs: a MicroPython firmware built with gifio, or ``gifio.mpy`` on a stock
+one.
+
+Run it:
+
+    mpremote run gifio_simpletest.py
+    mpremote cp :bar.gif .
+
+Tested on: the MicroPython unix port, with gifio built in, and an
+ESP32-P4-WIFI6-DEV-KIT.
+&quot;&quot;&quot;
+
+import gifio
+
+# Change these to match your setup.
+WIDTH = 64
+HEIGHT = 32
+FRAMES = 8
+DELAY = 0.1  # seconds each frame stays up
+FILENAME = &quot;bar.gif&quot;
+
+# RGB565 colours.
+BLUE = 0x001F
+WHITE = 0xFFFF
+
+
+def draw(step):
+    &quot;&quot;&quot;Return one frame: a white bar at its place for this step.&quot;&quot;&quot;
+    picture = bytearray(WIDTH * HEIGHT * 2)
+    bar = WIDTH // FRAMES
+    for y in range(HEIGHT):
+        for x in range(WIDTH):
+            color = WHITE if step * bar &lt;= x &lt; (step + 1) * bar else BLUE
+            i = (y * WIDTH + x) * 2
+            picture[i] = color &amp; 0xFF
+            picture[i + 1] = color &gt;&gt; 8
+    return picture
+
+
+# Write the animation. Leaving the with block finishes the file.
+frames = [draw(step) for step in range(FRAMES)]
+with gifio.GifWriter(FILENAME, WIDTH, HEIGHT, gifio.RGB565) as writer:
+    for picture in frames:
+        writer.add_frame(picture, DELAY)
+print(&quot;Wrote %d frames to %s&quot; % (FRAMES, FILENAME))
+
+# Play it back. next_frame() draws the next frame into gif.bitmap, the
+# same RGB565 buffer every time, and returns how long to show it.
+with gifio.OnDiskGif(FILENAME) as gif:
+    print(&quot;Opened %dx%d, %d frames, %.1f s&quot; % (gif.width, gif.height, gif.frame_count, gif.duration))
+    matched = 0
+    for picture in frames:
+        delay = gif.next_frame()
+        if gif.bitmap == picture and abs(delay - DELAY) &lt; 0.001:
+            matched += 1
+
+if matched == FRAMES:
+    print(&quot;Played %d frames, every pixel matches&quot; % matched)
+else:
+    print(&quot;Played %d frames, but only %d match&quot; % (FRAMES, matched))</pre></details>
+</article>
+<article class="nm" id="jpegio" data-search="jpegio jpeg decoding and encoding as a native module for stock micropython; import as jpegio x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats">
+<h2>jpegio</h2><p>JPEG decoding and encoding as a native module for stock MicroPython; import as jpegio</p>
+<p class="meta">v0.1.0 &middot; .mpy 6.3 &middot; MIT &middot; <a href="https://github.com/PyDevices/jpegio">source</a> &middot; <a href="https://github.com/PyDevices/omnipython-builds/releases/tag/jpegio-v0.1.0">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>jpegio-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> jpegio on MicroPython or CircuitPython, or CPython 3.12.3 with omnipython-desktop and Pillow.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;jpegio&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Decode a JPEG at full size and as a thumbnail.
+
+With an encoder, save a colour gradient as a JPEG and read it back.
+CircuitPython decodes a small red square included below.
+
+Needs: jpegio on MicroPython or CircuitPython, or CPython 3.12.3 with
+omnipython-desktop and Pillow.
+
+Run it:
+
+    mpremote run jpegio_simpletest.py
+    mpremote cp :gradient.jpg .
+    python jpegio_simpletest.py
+
+Tested on: CPython 3.12.3, unix MicroPython v1.30.0-preview.395 and
+CircuitPython 11.0.0.
+&quot;&quot;&quot;
+
+import jpegio
+
+# Change these to match your setup.
+WIDTH = 64
+HEIGHT = 48
+QUALITY = 80  # 1 to 100
+FILENAME = &quot;gradient.jpg&quot;
+
+
+def rgb565(red, green, blue):
+    return ((red &amp; 0xF8) &lt;&lt; 8) | ((green &amp; 0xFC) &lt;&lt; 3) | (blue &gt;&gt; 3)
+
+
+if hasattr(jpegio, &quot;JpegEncoder&quot;):
+    # Draw a red and green gradient in little-endian RGB565.
+    picture = bytearray(WIDTH * HEIGHT * 2)
+    for y in range(HEIGHT):
+        for x in range(WIDTH):
+            color = rgb565(x * 255 // WIDTH, y * 255 // HEIGHT, 64)
+            offset = (y * WIDTH + x) * 2
+            picture[offset] = color &amp; 255
+            picture[offset + 1] = color &gt;&gt; 8
+    jpeg = jpegio.JpegEncoder(quality=QUALITY).encode(picture, WIDTH, HEIGHT)
+    with open(FILENAME, &quot;wb&quot;) as file:
+        file.write(jpeg)
+    print(&quot;Saved&quot;, len(jpeg), &quot;bytes to&quot;, FILENAME)
+    source = FILENAME
+else:
+    # CircuitPython decodes into a displayio bitmap.
+    import binascii
+    import displayio
+
+    source = binascii.a2b_base64(
+        b&quot;/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRof&quot;
+        b&quot;Hh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwh&quot;
+        b&quot;MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAAR&quot;
+        b&quot;CAAQABADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAA&quot;
+        b&quot;AAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABgf/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oA&quot;
+        b&quot;DAMBAAIRAxEAPwCLAGVxf//Z&quot;
+    )
+
+# Reopen the JPEG for each decode. Scale 3 divides each dimension by eight.
+decoder = jpegio.JpegDecoder()
+for scale in (0, 3):
+    width, height = decoder.open(source)
+    width, height = width &gt;&gt; scale, height &gt;&gt; scale
+    if hasattr(jpegio, &quot;JpegEncoder&quot;):
+        pixels = bytearray(width * height * 2)
+        decoder.decode(pixels, scale)
+        corner = pixels[-2] | (pixels[-1] &lt;&lt; 8)
+    else:
+        pixels = displayio.Bitmap(width, height, 65536)
+        decoder.decode(pixels, scale)
+        corner = pixels[width - 1, height - 1]
+    print(&quot;Decoded %dx%d, bottom-right pixel 0x%04X&quot; % (width, height, corner))</pre></details>
+</article>
+<article class="nm" id="picotts" data-search="picotts svox pico text to speech as a native module for stock micropython x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3">
+<h2>picotts</h2><p>SVOX Pico text to speech as a native module for stock MicroPython</p>
+<p class="meta">v0.1.0 &middot; .mpy 6.3 &middot; MIT &middot; <a href="https://github.com/PyDevices/picotts">source</a> &middot; <a href="https://github.com/PyDevices/omnipython-builds/releases/tag/picotts-v0.1.0">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>picotts-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> a board with PSRAM and a speaker or I2S amplifier, firmware built with the picotts module, a board config with an audio_out role, and the en-US voice files in /lib/picotts/. On CPython, install omnipython-desktop and omnipython-audiodsp for the engine and voice.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;picotts&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 PyDevices
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Speak a few sentences through the board&#x27;s speaker.
+
+Text to speech on the board itself, with no network: the SVOX Pico engine
+renders 16 kHz speech, and the board&#x27;s audio output plays it. The output is
+opened at 16 kHz because it doesn&#x27;t resample. Each sentence prints how long it
+took to say.
+
+Needs: a board with PSRAM and a speaker or I2S amplifier, firmware built with
+the picotts module, a board config with an audio_out role, and the en-US voice
+files in /lib/picotts/. On CPython, install omnipython-desktop and
+omnipython-audiodsp for the engine and voice.
+
+Run it:
+    mcuctl run picotts_simpletest.py
+
+Tested on: LilyGO T-Embed (ESP32-S3, 8 MB PSRAM), MicroPython 1.30.0-preview.
+&quot;&quot;&quot;
+
+import time
+
+import board_peripherals
+import picotts
+from audiodev import AudioFormat
+from multimer import ticks_diff, ticks_ms
+
+# Change these to match your setup.
+VOLUME = 0.6  # 0.0 to 1.0
+SENTENCES = (
+    &quot;Hello from Micro Python.&quot;,
+    &quot;This is the S VOX Pico voice.&quot;,
+    &quot;Doctor Smith read 1,234 pages on the 1st of May.&quot;,
+)
+
+# Open the speaker at the engine&#x27;s rate, 16 kHz mono.
+audio = board_peripherals.audio_out(AudioFormat(16000, 1, 16))
+
+# Load the engine and the voice (about 2.5 MB of PSRAM).
+tts = picotts.TTS(audio)
+tts.volume = VOLUME
+
+# Say each sentence and print how long it took.
+for text in SENTENCES:
+    start = ticks_ms()
+    tts.say(text)
+    print(&quot;%s %.2f s&quot; % (text, ticks_diff(ticks_ms(), start) / 1000))
+    time.sleep(0.5)
+
+tts.deinit()</pre></details>
+</article>
+<article class="nm" id="pixelops" data-search="pixelops software pixel buffer operations as a native module for stock micropython. import as pixelops. x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats">
+<h2>pixelops</h2><p>Software pixel buffer operations as a native module for stock MicroPython. Import as pixelops.</p>
+<p class="meta">v0.1.0 &middot; .mpy 6.3 &middot; MIT &middot; <a href="https://github.com/PyDevices/pixelops">source</a> &middot; <a href="https://github.com/PyDevices/omnipython-builds/releases/tag/pixelops-v0.1.0">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>pixelops-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> a MicroPython firmware built with pixelops (--modules pixelops or all).</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;pixelops&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Scale and rotate a small picture, and print the result.
+
+Builds a 4x2 picture with a different colour in each pixel, then uses
+``pixelops.srm`` to double its size and to turn it a quarter turn. Each
+result is printed as a grid of letters, one per pixel, so you can see
+where every pixel went.
+
+On the ESP32-P4 the chip&#x27;s Pixel Processing Accelerator does the work.
+Everywhere else the same calls run in software, with the same results.
+
+Needs: a MicroPython firmware built with pixelops (``--modules pixelops`` or
+``all``).
+
+Run it:
+
+    mpremote run pixelops_simpletest.py
+
+Tested on: the MicroPython unix port, built with ``--modules all``.
+&quot;&quot;&quot;
+
+import pixelops
+
+# Eight RGB565 colours, and a letter to print for each.
+COLORS = (
+    (0xF800, &quot;R&quot;), (0x07E0, &quot;G&quot;), (0x001F, &quot;B&quot;), (0xFFFF, &quot;W&quot;),
+    (0xFFE0, &quot;Y&quot;), (0x07FF, &quot;C&quot;), (0xF81F, &quot;M&quot;), (0x0000, &quot;K&quot;),
+)
+LETTERS = dict(COLORS)
+
+
+def show(title, buf, width, height):
+    print(title)
+    for y in range(height):
+        row = &quot;&quot;
+        for x in range(width):
+            i = (y * width + x) * 2
+            row += LETTERS.get(buf[i] | (buf[i + 1] &lt;&lt; 8), &quot;?&quot;)
+        print(&quot;  &quot; + row)
+
+
+# Build a 4x2 picture, one colour per pixel.
+width, height = 4, 2
+source = bytearray()
+for color, _ in COLORS:
+    source += bytes((color &amp; 0xFF, color &gt;&gt; 8))
+show(&quot;The picture, 4x2:&quot;, source, width, height)
+
+# Scale it to twice the size. Each pixel becomes a 2x2 block.
+big = bytearray(width * 2 * height * 2 * 2)
+pixelops.srm(source, width, height, big, width * 2, height * 2)
+show(&quot;Scaled to 8x4:&quot;, big, width * 2, height * 2)
+
+# Turn it a quarter turn counter-clockwise. Width and height swap.
+turned = bytearray(width * height * 2)
+pixelops.srm(source, width, height, turned, height, width, rotate=90)
+show(&quot;Turned 90 degrees, now 2x4:&quot;, turned, height, width)</pre></details>
+</article>
+<article class="nm" id="pngio" data-search="pngio png encoding and decoding for rgb565 framebuffers, as a native module for stock micropython; import as pngio x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats">
+<h2>pngio</h2><p>PNG encoding and decoding for RGB565 framebuffers, as a native module for stock MicroPython; import as pngio</p>
+<p class="meta">v0.2.0 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/pngio">source</a> &middot; <a href="https://github.com/PyDevices/pngio/releases/tag/v0.2.0">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>pngio-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> a MicroPython firmware built with pngio, or pngio.mpy on a stock one. On CPython, omnipython-desktop&#x27;s pngio gives the same API over Pillow.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;pngio&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Save a picture as a PNG, then load it back.
+
+Draws a few coloured stripes into an RGB565 buffer, compresses them with
+``pngio.PngEncoder`` and writes the PNG to a file. Then it decodes the
+file with ``pngio.PngDecoder`` and checks that every pixel came back
+exactly, since PNG, unlike JPEG, loses nothing.
+
+Needs: a MicroPython firmware built with pngio, or ``pngio.mpy`` on a stock
+one. On CPython, omnipython-desktop&#x27;s ``pngio`` gives the same API over Pillow.
+
+Run it:
+
+    mpremote run pngio_simpletest.py
+    mpremote cp :stripes.png .
+
+Tested on: the MicroPython unix port, with pngio built in, and
+CPython with omnipython-desktop on Linux and Windows.
+&quot;&quot;&quot;
+
+import pngio
+
+# Change these to match your setup.
+WIDTH = 120
+HEIGHT = 80
+FILENAME = &quot;stripes.png&quot;
+
+# RGB565 colours: red, green, blue and white.
+COLORS = (0xF800, 0x07E0, 0x001F, 0xFFFF)
+
+# Draw four vertical stripes.
+picture = bytearray(WIDTH * HEIGHT * 2)
+for y in range(HEIGHT):
+    for x in range(WIDTH):
+        color = COLORS[x * len(COLORS) // WIDTH]
+        i = (y * WIDTH + x) * 2
+        picture[i] = color &amp; 0xFF
+        picture[i + 1] = color &gt;&gt; 8
+
+# Compress it and save the file. Flat colours compress well.
+png = pngio.PngEncoder().encode(picture, WIDTH, HEIGHT)
+with open(FILENAME, &quot;wb&quot;) as f:
+    f.write(png)
+print(&quot;Encoded %d bytes of pixels to %d bytes, saved as %s&quot; % (len(picture), len(png), FILENAME))
+
+# Load the file into a new buffer.
+decoder = pngio.PngDecoder()
+width, height = decoder.open(FILENAME)
+loaded = bytearray(width * height * 2)
+decoder.decode(loaded)
+
+# Compare the two pictures.
+if loaded == picture:
+    print(&quot;Decoded %dx%d, every pixel matches&quot; % (width, height))
+else:
+    print(&quot;Decoded %dx%d, but the pixels differ&quot; % (width, height))</pre></details>
+</article>
+<article class="nm" id="pymunk" data-search="pymunk 2d rigid-body physics on chipmunk2d with pymunk&#x27;s api, as a native module for stock micropython. import as pymunk. x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats">
+<h2>pymunk</h2><p>2D rigid-body physics on Chipmunk2D with pymunk&#x27;s API, as a native module for stock MicroPython. Import as pymunk.</p>
+<p class="meta">v0.1.0 &middot; .mpy 6.3 &middot; MIT &middot; <a href="https://github.com/PyDevices/pymunk">source</a> &middot; <a href="https://github.com/PyDevices/omnipython-builds/releases/tag/pymunk-v0.1.0">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>pymunk-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;pymunk&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+import pymunk
+
+space = pymunk.Space()
+space.gravity = (0, 900)
+
+floor = pymunk.Segment(space.static_body, (0, 200), (320, 200), 1)
+floor.elasticity = 0.6
+space.add(floor)
+
+ball = pymunk.Body(1, pymunk.moment_for_circle(1, 0, 10))
+ball.position = (160, 20)
+shape = pymunk.Circle(ball, 10)
+shape.elasticity = 0.6
+space.add(ball, shape)
+
+for tick in range(121):
+    if tick % 20 == 0:
+        print(&quot;t=%.2fs  y=%.1f&quot; % (tick / 60, ball.position.y))
+    space.step(1 / 60)</pre></details>
+</article>
+<article class="nm" id="qrio" data-search="qrio qr code reading with circuitpython&#x27;s qrio api, as a native module for stock micropython. import as qrio. x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats">
+<h2>qrio</h2><p>QR code reading with CircuitPython&#x27;s qrio API, as a native module for stock MicroPython. Import as qrio.</p>
+<p class="meta">v0.1.0 &middot; .mpy 6.3 &middot; MIT &middot; <a href="https://github.com/PyDevices/qrio">source</a> &middot; <a href="https://github.com/PyDevices/qrio/releases/tag/qrio-v0.1.0">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>qrio-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> MicroPython built with qrio, or qrio.mpy on a stock one, or CircuitPython built with CIRCUITPY_QRIO, or CPython with qrio installed (pip install . from a clone of this repository).</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;qrio&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Read a QR code from a picture.
+
+Draws a small QR code into an RGB565 buffer, the pixel format most cameras
+give you, and reads it back with ``qrio.QRDecoder``. The program prints the
+text in the code and where the code sits in the picture. To read a camera
+instead, pass each frame from your camera to ``decoder.decode`` with the
+``pixel_policy`` that matches its pixel format.
+
+Needs: MicroPython built with qrio, or ``qrio.mpy`` on a stock one, or
+CircuitPython built with ``CIRCUITPY_QRIO``, or CPython with qrio installed
+(``pip install .`` from a clone of this repository).
+
+Run it:
+
+    mpremote run qrio_simpletest.py
+
+Success is a line reading ``0123456789012345``, then its four corners.
+
+Tested on: CPython 3.12 with qrio installed from this repository, and a
+Waveshare ESP32-P4-WIFI6-DEV-KIT on OmniPython MicroPython and on
+CircuitPython 11.0.0.
+&quot;&quot;&quot;
+
+import qrio
+
+# Change these to match your setup.
+SCALE = 4  # pixels along each side of a module in the drawn picture
+
+# One QR code, a row of 21 modules to a number, the leftmost in bit 20.
+CODE = (
+    0x1fd17f, 0x105a41, 0x175f5d, 0x17555d, 0x174f5d, 0x105541, 0x1fd57f,
+    0x000000, 0x19c12f, 0x1b11cf, 0x135133, 0x03bf10, 0x1b66e3, 0x00131f,
+    0x1fca6c, 0x1054ec, 0x1755f1, 0x1749cf, 0x17459c, 0x105f16, 0x1fde43,
+)
+QUIET = 4  # modules of white around the code
+
+# Draw it, black on white, in RGB565 in the chip&#x27;s own byte order.
+side = (len(CODE) + 2 * QUIET) * SCALE
+picture = bytearray(b&quot;\xff\xff&quot; * side * side)
+for row, bits in enumerate(CODE):
+    for column in range(len(CODE)):
+        if bits &gt;&gt; (len(CODE) - 1 - column) &amp; 1:
+            for dy in range(SCALE):
+                start = (((QUIET + row) * SCALE + dy) * side + (QUIET + column) * SCALE) * 2
+                picture[start : start + SCALE * 2] = bytes(SCALE * 2)
+
+# Make a decoder for pictures of this size, and read the picture with it.
+decoder = qrio.QRDecoder(side, side)
+for code in decoder.decode(picture, qrio.PixelPolicy.RGB565):
+    print(code.payload.decode())
+
+# Ask where each code is: its corners, clockwise from the top left.
+for place in decoder.find(picture, qrio.PixelPolicy.RGB565):
+    print(place.top_left_x, place.top_left_y, place.top_right_x, place.top_right_y)
+    print(place.bottom_right_x, place.bottom_right_y, place.bottom_left_x, place.bottom_left_y)</pre></details>
+</article>
+<article class="nm" id="svgio" data-search="svgio svg rendering to rgb565 and alpha as a native module for stock micropython; import as svgio x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats">
+<h2>svgio</h2><p>SVG rendering to RGB565 and alpha as a native module for stock MicroPython; import as svgio</p>
+<p class="meta">v0.1.0 &middot; .mpy 6.3 &middot; MIT &middot; <a href="https://github.com/PyDevices/svgio">source</a> &middot; <a href="https://github.com/PyDevices/omnipython-builds/releases/tag/svgio-v0.1.0">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>svgio-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> a MicroPython firmware built with svgio (--modules svgio or all). On CPython, omnipython-desktop&#x27;s svgio gives the same API over resvg.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;svgio&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Draw one SVG icon at two sizes.
+
+Parses a small heart icon with ``svgio.SvgDecoder``, draws its shape at
+16 and 32 pixels wide, and prints each one as text, so you can see it scale
+without a screen. The same ``decode()`` call fills an RGB565 buffer for a
+display.
+
+Needs: a MicroPython firmware built with svgio (``--modules svgio`` or
+``all``). On CPython, omnipython-desktop&#x27;s ``svgio`` gives the same API
+over resvg.
+
+Run it:
+
+    mpremote run svgio_simpletest.py
+
+Tested on: the MicroPython unix port, built with ``--modules svgio``.
+&quot;&quot;&quot;
+
+import svgio
+
+# Change these to match your setup.
+SIZES = (16, 32)
+
+ICON = b&quot;&quot;&quot;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;24&quot; height=&quot;24&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+  &lt;path fill=&quot;#e0245e&quot; d=&quot;M12 21 C5 15 2 11.5 2 8 A5 5 0 0 1 12 6 A5 5 0 0 1 22 8 C22 11.5 19 15 12 21 Z&quot;/&gt;
+&lt;/svg&gt;&quot;&quot;&quot;
+
+# Darker characters for more coverage.
+SHADES = &quot; .:-=+*#%@&quot;
+
+decoder = svgio.SvgDecoder()
+for size in SIZES:
+    width, height = decoder.open(ICON, width=size)
+    alpha = bytearray(width * height)
+    decoder.decode(None, alpha)
+    print(&quot;%dx%d:&quot; % (width, height))
+    for y in range(height):
+        row = alpha[y * width : (y + 1) * width]
+        print(&quot;&quot;.join(SHADES[a * (len(SHADES) - 1) // 255] for a in row))</pre></details>
+</article>
+<article class="nm" id="tsmux" data-search="tsmux mpeg-ts and hls muxing for h.264 as a native module for stock micropython; import as tsmux x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats">
+<h2>tsmux</h2><p>MPEG-TS and HLS muxing for H.264 as a native module for stock MicroPython; import as tsmux</p>
+<p class="meta">v0.1.0 &middot; .mpy 6.3 &middot; MIT &middot; <a href="https://github.com/PyDevices/tsmux">source</a> &middot; <a href="https://github.com/PyDevices/omnipython-builds/releases/tag/tsmux-v0.1.0">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>tsmux-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> an ESP32-P4 board, and firmware built with h264enc, tsmux, pixelops and pygraphics (--modules all has them all).</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;tsmux&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Cut live video into HLS segments that any player can stream.
+
+Encodes four seconds of a white square crossing a blue background with
+h264enc, and hands each frame to ``tsmux.Segmenter``, which packs them
+into one-second MPEG-TS segments and keeps a playlist of them. At the
+end it writes the playlist and the segments it finished to the filesystem:
+three of them, since the last second has no keyframe after it to close it.
+Copy them to your computer and play the playlist with ffplay or VLC.
+
+A real stream serves the same playlist and segments over HTTP while the
+encoder runs; the Segmenter keeps the newest ones for that.
+
+Needs: an ESP32-P4 board, and firmware built with h264enc, tsmux, pixelops
+and pygraphics (``--modules all`` has them all).
+
+Run it:
+
+    mpremote run tsmux_simpletest.py
+    mpremote cp :stream.m3u8 :seg0.ts :seg1.ts :seg2.ts .
+    ffplay stream.m3u8
+
+Tested on: an ESP32-P4 board with ESP32-C6 Wi-Fi (``ESP32_GENERIC_P4``,
+``C6_WIFI``), MicroPython 1.30 preview built with ``--modules all``.
+&quot;&quot;&quot;
+
+import h264enc
+import tsmux
+from pygraphics import RGB565, FrameBuffer
+
+# Change these to match your setup.
+WIDTH = 320  # a multiple of 16
+HEIGHT = 240  # a multiple of 16
+FPS = 30
+SECONDS = 4
+BOX = 48
+
+# RGB565 colours.
+BLUE = 0x001F
+WHITE = 0xFFFF
+
+# A frame buffer to draw into, and pygraphics to draw on it.
+frame = bytearray(WIDTH * HEIGHT * 2)
+canvas = FrameBuffer(frame, WIDTH, HEIGHT, RGB565)
+
+# A keyframe every second, so every one-second segment can start with one.
+encoder = h264enc.Encoder(WIDTH, HEIGHT, fps=FPS, gop=FPS)
+segmenter = tsmux.Segmenter(segments=3, target=1000)
+
+frames = FPS * SECONDS
+for n in range(frames):
+    # Draw the frame: background first, then the square.
+    canvas.fill(BLUE)
+    x = n * (WIDTH - BOX) // frames
+    y = (HEIGHT - BOX) // 2
+    canvas.fill_rect(x, y, BOX, BOX, WHITE)
+
+    # Encode it and add it to the stream. Timestamps count 90 kHz ticks.
+    access_unit = encoder.encode(frame)
+    if segmenter.add(access_unit, n * 90000 // FPS, encoder.keyframe):
+        print(&quot;Finished a segment; holding %d&quot; % segmenter.count)
+
+encoder.close()
+
+# Write the playlist and each segment it lists.
+with open(&quot;stream.m3u8&quot;, &quot;w&quot;) as f:
+    f.write(segmenter.playlist())
+for n in range(segmenter.first, segmenter.first + segmenter.count):
+    with open(&quot;seg%d.ts&quot; % n, &quot;wb&quot;) as f:
+        f.write(segmenter.segment(n))
+print(&quot;Wrote stream.m3u8 and %d segments&quot; % segmenter.count)</pre></details>
+</article>
+<article class="nm" id="ttfio" data-search="ttfio truetype glyph rendering as a native module for stock micropython; import as ttfio x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats">
+<h2>ttfio</h2><p>TrueType glyph rendering as a native module for stock MicroPython; import as ttfio</p>
+<p class="meta">v0.1.1 &middot; .mpy 6.3 &middot; MIT &middot; <a href="https://github.com/PyDevices/ttfio">source</a> &middot; <a href="https://github.com/PyDevices/ttfio/releases/tag/ttfio-v0.1.1">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>ttfio-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> a MicroPython firmware built with ttfio, or ttfio.mpy on a stock one, or CPython with omnipython-desktop. The font is tests/data/icons20.ttf from this repository, ten Material Symbols icons; any TrueType font works if you change CHAR to one of its characters.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;ttfio&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Draw an icon from a TrueType font and print it as text.
+
+Opens a font file with ``ttfio.Font``, asks where one glyph lands at a
+size, draws it as an 8-bit coverage mask and prints the mask with one
+character per pixel, darker characters for more ink. Then it draws the
+same icon into a buffer of your own, which allocates nothing. Success is
+a settings gear you can recognise, drawn in dots and hashes.
+
+Needs: a MicroPython firmware built with ttfio, or ``ttfio.mpy`` on a stock
+one, or CPython with omnipython-desktop. The font is
+``tests/data/icons20.ttf`` from this repository, ten Material Symbols icons;
+any TrueType font works if you change ``CHAR`` to one of its characters.
+
+Run it:
+
+    mpremote cp ../tests/data/icons20.ttf :
+    mpremote run ttfio_simpletest.py
+
+Tested on: the MicroPython unix port v1.30.0-preview.160 with ttfio built
+in, stock MicroPython v1.29.0&#x27;s unix port with ``ttfio.mpy``, and CPython 3.12
+on Linux with omnipython-desktop&#x27;s ttfio over freetype-py.
+&quot;&quot;&quot;
+
+import ttfio
+
+# Change these to match your setup.
+FONT = &quot;icons20.ttf&quot;
+CHAR = 0xE8B8  # a character or a codepoint: here the &quot;settings&quot; icon
+SIZE = 20  # the em size in pixels
+
+# Open the font. Its bytes stay where they are; ttfio reads them in place.
+with open(FONT, &quot;rb&quot;) as f:
+    font = ttfio.Font(f.read())
+ascent, descent, line_gap = font.metrics(SIZE)
+print(&quot;%d units per em; at %d px ascent %d, descent %d&quot; % (font.units_per_em, SIZE, ascent, descent))
+
+# Ask where the glyph lands: its box, the box&#x27;s corner from the pen on
+# the baseline, and how far the pen moves after it.
+w, h, x, y, advance = font.glyph(CHAR, SIZE)
+print(&quot;glyph 0x%X: %dx%d at (%d, %d), advance %d&quot; % (CHAR, w, h, x, y, advance))
+
+# Draw it as coverage, 0 to 255 for each pixel, and print it row by row.
+mask = font.render(CHAR, SIZE)
+for row in range(h):
+    print(&quot;&quot;.join(&quot; .:#&quot;[v // 64] for v in mask[row * w : row * w + w]))
+
+# Draw it again into a buffer you made, as a program redrawing every frame
+# would. The ink should match the first drawing.
+buf = bytearray(w * h)
+font.render(CHAR, SIZE, buf)
+print(&quot;Same drawing: %s; %d pixels of ink&quot; % (buf == mask, sum(mask) // 255))</pre></details>
+</article>
+<article class="nm" id="audiocore" data-search="audiocore read wav files and play raw samples x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats rv32imafc esp32-p4">
+<h2>audiocore</h2><p>Read WAV files and play raw samples</p>
+<p class="meta">v0.7.1.dev3 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/audiodsp/tree/v0.7.1.dev3/natmod/audiocore">source</a> &middot; <a href="https://github.com/PyDevices/audiodsp/releases/tag/v0.7.1.dev3">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>audiocore-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li><li><code>rv32imafc</code> <span>ESP32-P4</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p><p><b>Needs:</b> audiodsp, built into MicroPython or installed on CPython with pip install omnipython-audiodsp. CircuitPython has this module built in.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;audiocore&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Make a tone in memory, save it as a WAV file and read it back.
+
+An audiocore RawSample plays a sine wave held in an array, and
+audiocore.get_buffer pulls its audio out by hand, which is how any
+audiodsp source or effect is read without a speaker. The program saves
+the tone as a WAV file, opens it again as an audiocore WaveFile and
+checks the audio that comes back is the audio that went in.
+
+Needs: audiodsp, built into MicroPython or installed on CPython with
+pip install omnipython-audiodsp. CircuitPython has this module built in.
+
+Run it:
+
+    micropython audiocore_simpletest.py
+
+Tested on: the unix ports of MicroPython 1.30 preview and CircuitPython
+11.0 alpha, and CPython 3.12 on Linux, which write identical WAV files.
+&quot;&quot;&quot;
+
+import math
+import struct
+from array import array
+
+import audiocore
+
+# Change these to match your setup.
+FILENAME = &quot;tone.wav&quot;
+FREQUENCY = 441  # Hz; a whole number of cycles fits in the table
+SAMPLE_RATE = 22050
+SECONDS = 1
+AMPLITUDE = 16000  # out of 32767
+
+# Fill an array with the sine and wrap it in a RawSample.
+frames = SECONDS * SAMPLE_RATE
+tone = array(&quot;h&quot;, [int(AMPLITUDE * math.sin(2 * math.pi * FREQUENCY * i / SAMPLE_RATE))
+                   for i in range(frames)])
+sample = audiocore.RawSample(tone, sample_rate=SAMPLE_RATE)
+
+# A single-buffer sample hands out all of its audio in one block.
+status, block = audiocore.get_buffer(sample)
+written = bytes(block)
+with open(FILENAME, &quot;wb&quot;) as out:
+    out.write(b&quot;RIFF&quot; + struct.pack(&quot;&lt;I&quot;, 36 + len(written)) + b&quot;WAVEfmt &quot;)
+    out.write(struct.pack(&quot;&lt;IHHIIHH&quot;, 16, 1, 1, SAMPLE_RATE, SAMPLE_RATE * 2, 2, 16))
+    out.write(b&quot;data&quot; + struct.pack(&quot;&lt;I&quot;, len(written)) + written)
+
+# Open the file and rewind it to its first block, as a player would.
+wave = audiocore.WaveFile(FILENAME)
+audiocore.reset_buffer(wave)
+rate = wave.sample_rate
+
+# Stream it back a block at a time until it reports its last block.
+back = b&quot;&quot;
+status = 1
+while status == 1:
+    status, block = audiocore.get_buffer(wave)
+    back += bytes(block)
+wave.deinit()
+print(&quot;%s: %d Hz, %d frames, same as written: %s&quot;
+      % (FILENAME, rate, len(back) // 2, back == written))</pre></details>
+</article>
+<article class="nm" id="audiodelays" data-search="audiodelays delay, echo, chorus, flanger and pitch shift x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 rv32imafc esp32-p4 audiocore">
+<h2>audiodelays</h2><p>Delay, echo, chorus, flanger and pitch shift</p>
+<p class="meta">v0.7.1.dev3 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/audiodsp/tree/v0.7.1.dev3/natmod/audiodelays">source</a> &middot; <a href="https://github.com/PyDevices/audiodsp/releases/tag/v0.7.1.dev3">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>audiodelays-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>rv32imafc</code> <span>ESP32-P4</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> <code>audiocore</code></p><p><b>Needs:</b> audiodsp, built into MicroPython or installed on CPython with pip install omnipython-audiodsp.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;audiodelays&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Echo a plucked note and save it as a WAV file.
+
+An audiodelays Echo repeats a synthio pluck every 300 ms, and each
+repeat feeds half of itself into the next. The program writes the result
+to a WAV file you can open in any audio player; you should hear the note
+and a trail of copies that fade away.
+
+Needs: audiodsp, built into MicroPython or installed on CPython with
+pip install omnipython-audiodsp.
+
+Run it:
+
+    micropython audiodelays_simpletest.py
+
+Tested on: the unix ports of MicroPython 1.30 preview and CircuitPython
+11.0 alpha, and CPython 3.12 on Linux. MicroPython and CPython write
+identical WAV files.
+&quot;&quot;&quot;
+
+import struct
+
+import audiocore
+import audiodelays
+import synthio
+
+# Change these to match your setup.
+FILENAME = &quot;echo.wav&quot;
+NOTE = 64  # MIDI note number: E above middle C
+SAMPLE_RATE = 22050
+SECONDS = 3
+DELAY_MS = 300  # time between repeats
+DECAY = 0.5  # how loud each repeat is next to the one before, 0.0 to 1.0
+
+# A synthesizer whose notes are short plucks that die away on their own.
+envelope = synthio.Envelope(attack_time=0.005, decay_time=0.3, sustain_level=0.0, attack_level=0.5)
+synth = synthio.Synthesizer(sample_rate=SAMPLE_RATE, envelope=envelope)
+
+# An echo that takes the synthesizer as its input.
+effect = audiodelays.Echo(max_delay_ms=500, delay_ms=DELAY_MS, decay=DECAY, mix=0.5,
+                          sample_rate=SAMPLE_RATE)
+effect.play(synth)
+
+# Write the WAV header now; the data size is filled in at the end.
+out = open(FILENAME, &quot;wb&quot;)
+out.write(b&quot;RIFF\0\0\0\0WAVEfmt &quot;)
+out.write(struct.pack(&quot;&lt;IHHIIHH&quot;, 16, 1, 1, SAMPLE_RATE, SAMPLE_RATE * 2, 2, 16))
+out.write(b&quot;data\0\0\0\0&quot;)
+
+# Pluck one note and pull the result a block at a time.
+synth.press(NOTE)
+size = 0
+while size &lt; SECONDS * SAMPLE_RATE * 2:
+    status, block = audiocore.get_buffer(effect)
+    size += out.write(block)
+
+# Go back and fill in the two sizes.
+out.seek(4)
+out.write(struct.pack(&quot;&lt;I&quot;, 36 + size))
+out.seek(40)
+out.write(struct.pack(&quot;&lt;I&quot;, size))
+out.close()
+print(&quot;Wrote %d samples to %s&quot; % (size // 2, FILENAME))</pre></details>
+</article>
+<article class="nm" id="audiofilters" data-search="audiofilters filters, distortion and phasing x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 rv32imafc esp32-p4 audiocore">
+<h2>audiofilters</h2><p>Filters, distortion and phasing</p>
+<p class="meta">v0.7.1.dev3 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/audiodsp/tree/v0.7.1.dev3/natmod/audiofilters">source</a> &middot; <a href="https://github.com/PyDevices/audiodsp/releases/tag/v0.7.1.dev3">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>audiofilters-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>rv32imafc</code> <span>ESP32-P4</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> <code>audiocore</code></p><p><b>Needs:</b> audiodsp, built into MicroPython or installed on CPython with pip install omnipython-audiodsp. CircuitPython has these modules built in.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;audiofilters&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Run a chord through a sweeping phaser and save it as a WAV file.
+
+An audiofilters Phaser mixes a synthio chord with a copy passed through a
+chain of all-pass stages, which carves moving notches in its sound. A
+synthio LFO sweeps the stages&#x27; frequency, so the chord swirls. The program
+writes the result to a WAV file you can open in any audio player.
+
+Needs: audiodsp, built into MicroPython or installed on CPython with
+pip install omnipython-audiodsp. CircuitPython has these modules built in.
+
+Run it:
+
+    micropython audiofilters_simpletest.py
+
+Tested on: the unix ports of MicroPython 1.30 preview and CircuitPython
+11.0 alpha, and CPython 3.12 on Linux, which write identical WAV files.
+&quot;&quot;&quot;
+
+import struct
+
+import audiocore
+import audiofilters
+import synthio
+
+# Change these to match your setup.
+FILENAME = &quot;phaser.wav&quot;
+NOTES = (48, 55, 64)  # MIDI note numbers: C, G and E
+SAMPLE_RATE = 22050
+SECONDS = 4
+RATE = 0.5  # sweeps a second
+STAGES = 6  # more stages make more notches
+
+# A quiet synthesizer, so the phaser&#x27;s feedback has room.
+envelope = synthio.Envelope(attack_level=0.3, sustain_level=0.3)
+synth = synthio.Synthesizer(sample_rate=SAMPLE_RATE, envelope=envelope)
+
+# A phaser whose frequency an LFO sweeps between 200 and 1800 Hz.
+sweep = synthio.LFO(rate=RATE, scale=800.0, offset=1000.0)
+effect = audiofilters.Phaser(frequency=sweep, feedback=0.6, mix=0.5, stages=STAGES,
+                             sample_rate=SAMPLE_RATE)
+effect.play(synth)
+
+# Write the WAV header now; the data size is filled in at the end.
+out = open(FILENAME, &quot;wb&quot;)
+out.write(b&quot;RIFF\0\0\0\0WAVEfmt &quot;)
+out.write(struct.pack(&quot;&lt;IHHIIHH&quot;, 16, 1, 1, SAMPLE_RATE, SAMPLE_RATE * 2, 2, 16))
+out.write(b&quot;data\0\0\0\0&quot;)
+
+# Hold the chord and pull the result a block at a time.
+synth.press(NOTES)
+size = 0
+while size &lt; SECONDS * SAMPLE_RATE * 2:
+    status, block = audiocore.get_buffer(effect)
+    size += out.write(block)
+
+# Go back and fill in the two sizes.
+out.seek(4)
+out.write(struct.pack(&quot;&lt;I&quot;, 36 + size))
+out.seek(40)
+out.write(struct.pack(&quot;&lt;I&quot;, size))
+out.close()
+print(&quot;Wrote %d samples to %s&quot; % (size // 2, FILENAME))</pre></details>
+</article>
+<article class="nm" id="audiofreeverb" data-search="audiofreeverb freeverb reverb x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 rv32imafc esp32-p4 audiocore">
+<h2>audiofreeverb</h2><p>Freeverb reverb</p>
+<p class="meta">v0.7.1.dev3 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/audiodsp/tree/v0.7.1.dev3/natmod/audiofreeverb">source</a> &middot; <a href="https://github.com/PyDevices/audiodsp/releases/tag/v0.7.1.dev3">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>audiofreeverb-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>rv32imafc</code> <span>ESP32-P4</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> <code>audiocore</code></p><p><b>Needs:</b> audiodsp, built into MicroPython or installed on CPython with pip install omnipython-audiodsp.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;audiofreeverb&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Add reverb to a plucked note and save it as a WAV file.
+
+An audiofreeverb Freeverb puts a synthio pluck in a large room. The
+program writes the result to a WAV file you can open in any audio player;
+the note should stop quickly while the room keeps ringing for a couple
+of seconds.
+
+Needs: audiodsp, built into MicroPython or installed on CPython with
+pip install omnipython-audiodsp.
+
+Run it:
+
+    micropython audiofreeverb_simpletest.py
+
+Tested on: the unix ports of MicroPython 1.30 preview and CircuitPython
+11.0 alpha, and CPython 3.12 on Linux, which write identical WAV files.
+&quot;&quot;&quot;
+
+import struct
+
+import audiocore
+import audiofreeverb
+import synthio
+
+# Change these to match your setup.
+FILENAME = &quot;reverb.wav&quot;
+NOTE = 60  # MIDI note number: middle C
+SAMPLE_RATE = 22050
+SECONDS = 3
+ROOMSIZE = 0.85  # 0 to 1; larger rings longer
+DAMP = 0.4  # 0 to 1; higher loses treble faster
+
+# A synthesizer whose notes are short plucks that die away on their own.
+envelope = synthio.Envelope(attack_time=0.005, decay_time=0.3, sustain_level=0.0, attack_level=0.5)
+synth = synthio.Synthesizer(sample_rate=SAMPLE_RATE, envelope=envelope)
+
+# A reverb that takes the synthesizer as its input.
+effect = audiofreeverb.Freeverb(roomsize=ROOMSIZE, damp=DAMP, mix=0.4,
+                                sample_rate=SAMPLE_RATE)
+effect.play(synth)
+
+# Write the WAV header now; the data size is filled in at the end.
+out = open(FILENAME, &quot;wb&quot;)
+out.write(b&quot;RIFF\0\0\0\0WAVEfmt &quot;)
+out.write(struct.pack(&quot;&lt;IHHIIHH&quot;, 16, 1, 1, SAMPLE_RATE, SAMPLE_RATE * 2, 2, 16))
+out.write(b&quot;data\0\0\0\0&quot;)
+
+# Pluck one note and pull the result a block at a time.
+synth.press(NOTE)
+size = 0
+while size &lt; SECONDS * SAMPLE_RATE * 2:
+    status, block = audiocore.get_buffer(effect)
+    size += out.write(block)
+
+# Go back and fill in the two sizes.
+out.seek(4)
+out.write(struct.pack(&quot;&lt;I&quot;, 36 + size))
+out.seek(40)
+out.write(struct.pack(&quot;&lt;I&quot;, size))
+out.close()
+print(&quot;Wrote %d samples to %s&quot; % (size // 2, FILENAME))</pre></details>
+</article>
+<article class="nm" id="audiomixer" data-search="audiomixer mix several audio sources x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 rv32imafc esp32-p4 audiocore">
+<h2>audiomixer</h2><p>Mix several audio sources</p>
+<p class="meta">v0.7.1.dev3 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/audiodsp/tree/v0.7.1.dev3/natmod/audiomixer">source</a> &middot; <a href="https://github.com/PyDevices/audiodsp/releases/tag/v0.7.1.dev3">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>audiomixer-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>rv32imafc</code> <span>ESP32-P4</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> <code>audiocore</code></p><p><b>Needs:</b> audiodsp, built into MicroPython or installed on CPython with pip install omnipython-audiodsp. CircuitPython has these modules built in.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;audiomixer&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Mix two tones into stereo and save them as a WAV file.
+
+An audiomixer Mixer plays looping sine waves on two voices, one panned
+left and one right, starting the second halfway through. The program writes
+the stereo mix to a WAV file: a low tone in the left ear from the start,
+then a higher one in the right.
+
+Needs: audiodsp, built into MicroPython or installed on CPython with
+pip install omnipython-audiodsp. CircuitPython has these modules built in.
+
+Run it:
+
+    micropython audiomixer_simpletest.py
+
+Tested on: the unix port of MicroPython 1.30 preview, the unix port of
+CircuitPython 11 alpha and CPython 3.12 on Linux, which write identical WAV
+files.
+&quot;&quot;&quot;
+
+import array
+import math
+import struct
+
+import audiocore
+import audiomixer
+
+# Change these to match your setup.
+FILENAME = &quot;mix.wav&quot;
+SAMPLE_RATE = 22050
+SECONDS = 2
+PERIODS = (100, 67)  # samples in one cycle of each tone: about 220 and 330 Hz
+
+
+# One cycle of a stereo sine, looped by the mixer to make a steady tone.
+def tone(period):
+    cycle = array.array(&quot;h&quot;, [0] * (period * 2))
+    for i in range(period):
+        cycle[2 * i] = cycle[2 * i + 1] = int(12000 * math.sin(2 * math.pi * i / period))
+    return audiocore.RawSample(cycle, channel_count=2, sample_rate=SAMPLE_RATE)
+
+
+# A stereo mixer with one voice for each tone, the first left and the second right.
+mixer = audiomixer.Mixer(voice_count=2, channel_count=2, sample_rate=SAMPLE_RATE)
+mixer.voice[0].panning = -1.0
+mixer.voice[1].panning = 1.0
+mixer.play(tone(PERIODS[0]), voice=0, loop=True)
+
+# Write the WAV header now; the data size is filled in at the end.
+out = open(FILENAME, &quot;wb&quot;)
+out.write(b&quot;RIFF\0\0\0\0WAVEfmt &quot;)
+out.write(struct.pack(&quot;&lt;IHHIIHH&quot;, 16, 1, 2, SAMPLE_RATE, SAMPLE_RATE * 4, 4, 16))
+out.write(b&quot;data\0\0\0\0&quot;)
+
+# Pull the mix a block at a time, starting the second voice halfway.
+size = 0
+while size &lt; SECONDS * SAMPLE_RATE * 4:
+    if size &gt;= SECONDS * SAMPLE_RATE * 2 and not mixer.voice[1].playing:
+        mixer.play(tone(PERIODS[1]), voice=1, loop=True)
+    status, block = audiocore.get_buffer(mixer)
+    size += out.write(block)
+
+# Go back and fill in the two sizes.
+out.seek(4)
+out.write(struct.pack(&quot;&lt;I&quot;, 36 + size))
+out.seek(40)
+out.write(struct.pack(&quot;&lt;I&quot;, size))
+out.close()
+print(&quot;Wrote %d stereo frames to %s&quot; % (size // 4, FILENAME))</pre></details>
+</article>
+<article class="nm" id="audiomp3" data-search="audiomp3 decode mp3 audio x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 rv32imafc esp32-p4 audiocore">
+<h2>audiomp3</h2><p>Decode MP3 audio</p>
+<p class="meta">v0.7.1.dev3 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/audiodsp/tree/v0.7.1.dev3/natmod/audiomp3">source</a> &middot; <a href="https://github.com/PyDevices/audiodsp/releases/tag/v0.7.1.dev3">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>audiomp3-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>rv32imafc</code> <span>ESP32-P4</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> <code>audiocore</code></p><p><b>Needs:</b> audiodsp, built into MicroPython or installed on CPython with pip install omnipython-audiodsp, and an MP3 file named song.mp3. To make a two-second one with ffmpeg: ffmpeg -f lavfi -i sine=440:duration=2 song.mp3</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;audiomp3&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Decode an MP3 file and save it as a WAV file.
+
+An audiomp3 MP3Decoder reads an MP3 file as it plays and hands out 16-bit
+samples, so it plays wherever any other audio source does. The program pulls
+the whole file through it a block at a time, writes the samples to a WAV
+file and prints the format and length, which should come within a few
+hundredths of a second of what your audio player says about the MP3.
+
+Needs: audiodsp, built into MicroPython or installed on CPython with
+pip install omnipython-audiodsp, and an MP3 file named song.mp3. To make a
+two-second one with ffmpeg: ffmpeg -f lavfi -i sine=440:duration=2 song.mp3
+
+Run it:
+
+    micropython audiomp3_simpletest.py
+
+Tested on: the unix port of MicroPython 1.30 preview, the unix port of
+CircuitPython 11 alpha and CPython 3.12 on Linux, which write identical WAV
+files.
+&quot;&quot;&quot;
+
+import struct
+
+import audiocore
+import audiomp3
+
+# Change these to match your setup.
+INPUT = &quot;song.mp3&quot;
+FILENAME = &quot;song.wav&quot;
+
+# Open the MP3; its rate and channel count come from the file.
+decoder = audiomp3.MP3Decoder(INPUT)
+rate, channels = decoder.sample_rate, decoder.channel_count
+
+# Write the WAV header now; the data size is filled in at the end.
+out = open(FILENAME, &quot;wb&quot;)
+out.write(b&quot;RIFF\0\0\0\0WAVEfmt &quot;)
+out.write(struct.pack(&quot;&lt;IHHIIHH&quot;, 16, 1, channels, rate, rate * channels * 2, channels * 2, 16))
+out.write(b&quot;data\0\0\0\0&quot;)
+
+# Pull blocks until the decoder says the last one has come.
+size, status = 0, 1
+while status == 1:
+    status, block = audiocore.get_buffer(decoder)
+    size += out.write(block)
+decoder.deinit()
+
+# Go back and fill in the two sizes.
+out.seek(4)
+out.write(struct.pack(&quot;&lt;I&quot;, 36 + size))
+out.seek(40)
+out.write(struct.pack(&quot;&lt;I&quot;, size))
+out.close()
+seconds = size / (rate * channels * 2)
+print(&quot;%s: %d Hz, %s, %.2f seconds&quot; % (INPUT, rate, (&quot;mono&quot;, &quot;stereo&quot;)[channels - 1], seconds))
+print(&quot;Wrote %d frames to %s&quot; % (size // (channels * 2), FILENAME))</pre></details>
+</article>
+<article class="nm" id="audiospace" data-search="audiospace feedback delay, reverb and convolution x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 rv32imafc esp32-p4 audiocore">
+<h2>audiospace</h2><p>Feedback delay, reverb and convolution</p>
+<p class="meta">v0.7.1.dev3 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/audiodsp/tree/v0.7.1.dev3/natmod/audiospace">source</a> &middot; <a href="https://github.com/PyDevices/audiodsp/releases/tag/v0.7.1.dev3">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>audiospace-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>rv32imafc</code> <span>ESP32-P4</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> <code>audiocore</code></p><p><b>Needs:</b> a MicroPython or CircuitPython build with audiodsp, or CPython with omnipython-audiodsp installed.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;audiospace&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Add one echo to a click.
+
+Delay a single loud sample by four frames. The first eight samples
+should show a second, quieter click four frames after the first.
+
+Needs: a MicroPython or CircuitPython build with audiodsp, or CPython
+with omnipython-audiodsp installed.
+
+Run it:
+
+    micropython audiospace_simpletest.py
+
+Tested on: Unix MicroPython 1.30.0-preview, Unix CircuitPython 11.0.0
+and CPython 3.12.3 on Linux with omnipython-audiodsp 0.6.21rc7.
+&quot;&quot;&quot;
+
+import struct
+from array import array
+
+import audiocore
+import audiospace
+
+# Change these to match your setup.
+DELAY = 4  # frames
+
+# Put a single click at the start of a silent block.
+samples = array(&quot;h&quot;, [16000] + [0] * 255)
+click = audiocore.RawSample(samples, sample_rate=48000)
+
+# Read the first eight samples after processing the click.
+effect = audiospace.FeedbackDelay(
+    delay_frames=DELAY, feedback=0.0, mix=0.5, sample_rate=48000, channel_count=1
+)
+effect.play(click)
+status, block = audiocore.get_buffer(effect)
+print(struct.unpack_from(&quot;&lt;8h&quot;, block))</pre></details>
+</article>
+<article class="nm" id="audiospeed" data-search="audiospeed change audio playback speed x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 rv32imafc esp32-p4 audiocore">
+<h2>audiospeed</h2><p>Change audio playback speed</p>
+<p class="meta">v0.7.1.dev3 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/audiodsp/tree/v0.7.1.dev3/natmod/audiospeed">source</a> &middot; <a href="https://github.com/PyDevices/audiodsp/releases/tag/v0.7.1.dev3">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>audiospeed-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>rv32imafc</code> <span>ESP32-P4</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> <code>audiocore</code></p><p><b>Needs:</b> audiodsp, built into MicroPython or installed on CPython with pip install omnipython-audiodsp. CircuitPython has these modules built in.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;audiospeed&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Speed a tone up an octave and save it as a WAV file.
+
+An audiospeed SpeedChanger plays its source faster or slower, which moves
+the pitch with it. The program holds one synthio note through it, switches
+the rate from 1.0 to 2.0 halfway, and writes the result to a WAV file: a
+steady tone that jumps up an octave.
+
+Needs: audiodsp, built into MicroPython or installed on CPython with
+pip install omnipython-audiodsp. CircuitPython has these modules built in.
+
+Run it:
+
+    micropython audiospeed_simpletest.py
+
+Tested on: the unix port of MicroPython 1.30 preview, the unix port of
+CircuitPython 11 alpha and CPython 3.12 on Linux, which write identical WAV
+files.
+&quot;&quot;&quot;
+
+import struct
+
+import audiocore
+import audiospeed
+import synthio
+
+# Change these to match your setup.
+FILENAME = &quot;octave.wav&quot;
+SAMPLE_RATE = 22050
+SECONDS = 2
+NOTE = 57  # MIDI note number: the A below middle C, 220 Hz
+RATES = (1.0, 2.0)  # one second at each speed
+
+# A synthesizer holding one note, played through the speed changer.
+synth = synthio.Synthesizer(sample_rate=SAMPLE_RATE)
+synth.press(NOTE)
+changer = audiospeed.SpeedChanger(synth)
+
+# Write the WAV header now; the data size is filled in at the end.
+out = open(FILENAME, &quot;wb&quot;)
+out.write(b&quot;RIFF\0\0\0\0WAVEfmt &quot;)
+out.write(struct.pack(&quot;&lt;IHHIIHH&quot;, 16, 1, 1, SAMPLE_RATE, SAMPLE_RATE * 2, 2, 16))
+out.write(b&quot;data\0\0\0\0&quot;)
+
+# Play a second at each rate.
+size = 0
+for second, rate in enumerate(RATES):
+    changer.rate = rate
+    while size &lt; (second + 1) * SAMPLE_RATE * 2:
+        status, block = audiocore.get_buffer(changer)
+        size += out.write(block)
+
+# Go back and fill in the two sizes.
+out.seek(4)
+out.write(struct.pack(&quot;&lt;I&quot;, 36 + size))
+out.seek(40)
+out.write(struct.pack(&quot;&lt;I&quot;, size))
+out.close()
+print(&quot;Wrote %d samples to %s&quot; % (size // 2, FILENAME))</pre></details>
+</article>
+<article class="nm" id="audiotone" data-search="audiotone tone shaping, filters and dynamics x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 rv32imafc esp32-p4 audiocore">
+<h2>audiotone</h2><p>Tone shaping, filters and dynamics</p>
+<p class="meta">v0.7.1.dev3 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/audiodsp/tree/v0.7.1.dev3/natmod/audiotone">source</a> &middot; <a href="https://github.com/PyDevices/audiodsp/releases/tag/v0.7.1.dev3">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>audiotone-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>rv32imafc</code> <span>ESP32-P4</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> <code>audiocore</code></p><p><b>Needs:</b> a MicroPython or CircuitPython build with audiodsp, or CPython with omnipython-audiodsp installed.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;audiotone&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Smooth a click with a low-pass filter.
+
+A click starts with one loud sample followed by silence. The printed
+samples show how the filter spreads that peak over several frames.
+
+Needs: a MicroPython or CircuitPython build with audiodsp, or CPython
+with omnipython-audiodsp installed.
+
+Run it:
+
+    micropython audiotone_simpletest.py
+
+Tested on: Unix MicroPython 1.30.0-preview, Unix CircuitPython 11.0.0
+and CPython 3.12.3 on Linux with omnipython-audiodsp 0.6.21rc7.
+&quot;&quot;&quot;
+
+import struct
+from array import array
+
+import audiocore
+import audiotone
+
+# Change these to match your setup.
+CUTOFF = 1000  # Hz
+
+# Put a single click at the start of a silent block.
+samples = array(&quot;h&quot;, [16000] + [0] * 255)
+click = audiocore.RawSample(samples, sample_rate=48000)
+
+# Read the first eight samples after processing the click.
+effect = audiotone.Biquad(
+    mode=audiotone.LOW_PASS, frequency=CUTOFF, sample_rate=48000, channel_count=1
+)
+effect.play(click)
+status, block = audiocore.get_buffer(effect)
+print(struct.unpack_from(&quot;&lt;8h&quot;, block))</pre></details>
+</article>
+<article class="nm" id="audioutility" data-search="audioutility route and combine audio streams x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 rv32imafc esp32-p4 audiocore">
+<h2>audioutility</h2><p>Route and combine audio streams</p>
+<p class="meta">v0.7.1.dev3 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/audiodsp/tree/v0.7.1.dev3/natmod/audioutility">source</a> &middot; <a href="https://github.com/PyDevices/audiodsp/releases/tag/v0.7.1.dev3">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>audioutility-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>rv32imafc</code> <span>ESP32-P4</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> <code>audiocore</code></p><p><b>Needs:</b> a MicroPython or CircuitPython build with audiodsp, or CPython with omnipython-audiodsp installed.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;audioutility&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Send the same sound to two destinations.
+
+A splitter lets two readers share a single oscillator. The program
+prints True when both readers get the same first block of sound.
+
+Needs: a MicroPython or CircuitPython build with audiodsp, or CPython
+with omnipython-audiodsp installed.
+
+Run it:
+
+    micropython audioutility_simpletest.py
+
+Tested on: Unix MicroPython 1.30.0-preview, Unix CircuitPython 11.0.0
+and CPython 3.12.3 on Linux with omnipython-audiodsp 0.6.21rc7.
+&quot;&quot;&quot;
+
+import audiocore
+import audioutility
+import audiovoices
+
+# Give each reader its own tap on the oscillator.
+tone = audiovoices.Oscillator(frequency=440)
+splitter = audioutility.Splitter(tone)
+status, first = audiocore.get_buffer(splitter.tap(0))
+status, second = audiocore.get_buffer(splitter.tap(1))
+print(&quot;Matching audio:&quot;, any(first) and bytes(first) == bytes(second))</pre></details>
+</article>
+<article class="nm" id="audiovoices" data-search="audiovoices sampled notes, oscillators, struck resonators and fm voices x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 rv32imafc esp32-p4 audiocore synthio">
+<h2>audiovoices</h2><p>Sampled notes, oscillators, struck resonators and FM voices</p>
+<p class="meta">v0.7.1.dev3 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/audiodsp/tree/v0.7.1.dev3/natmod/audiovoices">source</a> &middot; <a href="https://github.com/PyDevices/audiodsp/releases/tag/v0.7.1.dev3">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>audiovoices-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>rv32imafc</code> <span>ESP32-P4</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> <code>audiocore</code>, <code>synthio</code></p><p><b>Needs:</b> a MicroPython or CircuitPython build with audiodsp, or CPython with omnipython-audiodsp installed.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;audiovoices&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Generate a sine wave and print its first eight samples.
+
+An oscillator plays the A above middle C. The first few samples rise
+from zero as the wave starts its first cycle.
+
+Needs: a MicroPython or CircuitPython build with audiodsp, or CPython
+with omnipython-audiodsp installed.
+
+Run it:
+
+    micropython audiovoices_simpletest.py
+
+Tested on: Unix MicroPython 1.30.0-preview, Unix CircuitPython 11.0.0
+and CPython 3.12.3 on Linux with omnipython-audiodsp 0.6.21rc7.
+&quot;&quot;&quot;
+
+import struct
+
+import audiocore
+import audiovoices
+
+# Change these to match your setup.
+FREQUENCY = 440  # Hz
+
+# Read the start of the wave as signed 16-bit samples.
+tone = audiovoices.Oscillator(frequency=FREQUENCY, waveform=audiovoices.SINE)
+status, block = audiocore.get_buffer(tone)
+print(struct.unpack_from(&quot;&lt;8h&quot;, block))</pre></details>
+</article>
+<article class="nm" id="audiovorbis" data-search="audiovorbis decode ogg vorbis audio x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 armv6m cortex-m0+ such as rp2040 armv7emsp cortex-m4f and m7 with single-precision floats rv32imafc esp32-p4 audiocore">
+<h2>audiovorbis</h2><p>Decode Ogg Vorbis audio</p>
+<p class="meta">v0.7.1.dev3 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/audiodsp/tree/v0.7.1.dev3/natmod/audiovorbis">source</a> &middot; <a href="https://github.com/PyDevices/audiodsp/releases/tag/v0.7.1.dev3">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>audiovorbis-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>armv6m</code> <span>Cortex-M0+ such as RP2040</span></li><li><code>armv7emsp</code> <span>Cortex-M4F and M7 with single-precision floats</span></li><li><code>rv32imafc</code> <span>ESP32-P4</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> <code>audiocore</code></p><p><b>Needs:</b> audiodsp, built into MicroPython or installed on CPython with pip install omnipython-audiodsp, and an Ogg Vorbis file named song.ogg. To make a two-second one with ffmpeg: ffmpeg -f lavfi -i sine=440:duration=2 -c:a libvorbis song.ogg</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;audiovorbis&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Decode an Ogg Vorbis file and save it as a WAV file.
+
+An audiovorbis VorbisDecoder reads an Ogg Vorbis file as it plays and
+hands out 16-bit samples, so it plays wherever any other audio source does.
+The program pulls the whole file through it a block at a time, writes the
+samples to a WAV file and prints the format and length, which should match
+what your audio player says about the Ogg file.
+
+Needs: audiodsp, built into MicroPython or installed on CPython with
+pip install omnipython-audiodsp, and an Ogg Vorbis file named song.ogg.
+To make a two-second one with ffmpeg:
+ffmpeg -f lavfi -i sine=440:duration=2 -c:a libvorbis song.ogg
+
+Run it:
+
+    micropython audiovorbis_simpletest.py
+
+Tested on: the unix port of MicroPython 1.30 preview, the unix port of
+CircuitPython 11 alpha and CPython 3.12 on Linux, which write identical WAV
+files.
+&quot;&quot;&quot;
+
+import struct
+
+import audiocore
+import audiovorbis
+
+# Change these to match your setup.
+INPUT = &quot;song.ogg&quot;
+FILENAME = &quot;song.wav&quot;
+
+# Open the Ogg file; its rate and channel count come from the file.
+decoder = audiovorbis.VorbisDecoder(INPUT)
+rate, channels = decoder.sample_rate, decoder.channel_count
+
+# Write the WAV header now; the data size is filled in at the end.
+out = open(FILENAME, &quot;wb&quot;)
+out.write(b&quot;RIFF\0\0\0\0WAVEfmt &quot;)
+out.write(struct.pack(&quot;&lt;IHHIIHH&quot;, 16, 1, channels, rate, rate * channels * 2, channels * 2, 16))
+out.write(b&quot;data\0\0\0\0&quot;)
+
+# Pull blocks until the decoder says the last one has come.
+size, status = 0, 1
+while status == 1:
+    status, block = audiocore.get_buffer(decoder)
+    size += out.write(block)
+decoder.deinit()
+
+# Go back and fill in the two sizes.
+out.seek(4)
+out.write(struct.pack(&quot;&lt;I&quot;, 36 + size))
+out.seek(40)
+out.write(struct.pack(&quot;&lt;I&quot;, size))
+out.close()
+seconds = size / (rate * channels * 2)
+print(&quot;%s: %d Hz, %s, %.2f seconds&quot; % (INPUT, rate, (&quot;mono&quot;, &quot;stereo&quot;)[channels - 1], seconds))
+print(&quot;Wrote %d frames to %s&quot; % (size // (channels * 2), FILENAME))</pre></details>
+</article>
+<article class="nm" id="synthio" data-search="synthio synthesize notes with envelopes, filters and lfos x64 desktop and the unix port xtensawin esp32, esp32-s2, esp32-s3 rv32imc risc-v esp32 parts such as esp32-c3 and esp32-c6 rv32imafc esp32-p4 audiocore">
+<h2>synthio</h2><p>Synthesize notes with envelopes, filters and LFOs</p>
+<p class="meta">v0.7.1.dev3 &middot; .mpy 6.3 &middot; MicroPython v1.29.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/audiodsp/tree/v0.7.1.dev3/natmod/synthio">source</a> &middot; <a href="https://github.com/PyDevices/audiodsp/releases/tag/v0.7.1.dev3">release</a></p>
+<p>Downloadable builds, one file per architecture (<code>synthio-&lt;arch&gt;.mpy</code>). These are published files, not a claim that a board was tested.</p><ul class="archs"><li><code>x64</code> <span>desktop and the unix port</span></li><li><code>xtensawin</code> <span>ESP32, ESP32-S2, ESP32-S3</span></li><li><code>rv32imc</code> <span>RISC-V ESP32 parts such as ESP32-C3 and ESP32-C6</span></li><li><code>rv32imafc</code> <span>ESP32-P4</span></li></ul><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> <code>audiocore</code></p><p><b>Needs:</b> a MicroPython or CircuitPython build with audiodsp, or CPython with omnipython-audiodsp installed.</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;synthio&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<details><summary>Example</summary><pre># SPDX-FileCopyrightText: 2026 Brad Barnett
+#
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;Play middle C and check the first block of sound.
+
+Press a MIDI note and read its samples without a speaker.
+The program prints True if the block contains sound.
+
+Needs: a MicroPython or CircuitPython build with audiodsp, or CPython
+with omnipython-audiodsp installed.
+
+Run it:
+
+    micropython synthio_simpletest.py
+
+Tested on: Unix MicroPython 1.30.0-preview, Unix CircuitPython 11.0.0
+and CPython 3.12.3 on Linux with omnipython-audiodsp 0.6.21rc7.
+&quot;&quot;&quot;
+
+import audiocore
+import synthio
+
+# Change these to match your setup.
+NOTE = 60  # MIDI note number, 0 to 127
+
+# Read one block while the note is held.
+synth = synthio.Synthesizer()
+synth.press(NOTE)
+status, block = audiocore.get_buffer(synth)
+print(&quot;Note produced sound:&quot;, any(block))
+synth.release(NOTE)</pre></details>
+</article>
+<article class="nm" id="pygraphics" data-search="pygraphics pure-python pygraphics for micropython/circuitpython/cpython (framebuffer, draw, fonts); import as pygraphics">
+<h2>pygraphics</h2><p>Pure-Python pygraphics for MicroPython/CircuitPython/CPython (FrameBuffer, Draw, fonts); import as pygraphics</p>
+<p class="meta">v0.4.0 &middot; MIT &middot; <a href="https://github.com/PyDevices/pygraphics">source</a> &middot; <a href="https://github.com/PyDevices/pygraphics/releases/tag/v0.4.0">release</a></p>
+<p>Pure Python: one set of files for every board, no per-architecture build.</p><p class="meta">Tested board configurations: none recorded.</p><p><b>Depends on:</b> none</p>
+<h3>Install</h3><pre>import mip
+mip.install("omip", index="https://lib.omnipython.org")
+import omip
+omip.install(&quot;pygraphics&quot;)</pre><p>Stock <code>mip</code> installs nothing for a native-only package: use <code>omip</code>, which picks the build that fits your board.</p>
+<p>Examples: see the <a href="https://github.com/PyDevices/pygraphics">source repository</a>.</p>
+</article>
+    <p id="nm-none" hidden>No module matches. Clear the search to see all 24.</p>
+  </main>
+  <div id="pydevices-site-footer"></div>
+  <script src="/assets/chrome/site-chrome.js"></script>
+  <script>
+    var q = document.getElementById('nm-q'), cards = document.querySelectorAll('.nm');
+    function filter() {
+      var terms = q.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+      cards.forEach(function (c) {
+        var ok = terms.every(function (t) { return c.dataset.search.indexOf(t) >= 0; });
+        c.hidden = !ok; if (ok) shown++;
+      });
+      document.getElementById('nm-count').textContent = shown + ' of ' + cards.length;
+      document.getElementById('nm-none').hidden = shown > 0;
+    }
+    q.addEventListener('input', filter);
+    q.value = new URLSearchParams(location.search).get('q') || '';
+    filter();
+  </script>
+</body>
+</html>

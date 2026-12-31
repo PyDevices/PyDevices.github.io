@@ -29,6 +29,16 @@ Serving the sibling checkouts at http://127.0.0.1:8000/
 
 Open <http://127.0.0.1:8000/> and you get the page in the image above, with the clock running. The `/gallery/` address works when a clone of `gallery` sits beside this one.
 
+## Native Modules catalogue
+
+`native-modules/` lists the native modules installable on stock MicroPython, built from the published library index and each release's files. After a module releases, refresh it and commit the result:
+
+```bash
+python3 tools/build_native_catalogue.py
+```
+
+It prints how many entries it wrote, and what it left out and why. It needs network access and uses only the standard library.
+
 [Docs](docs/index.md) | [Roadmap](ROADMAP.md) | [Contributing](CONTRIBUTING.md)
 
 Made by [PyDevices](https://pydevices.com).
