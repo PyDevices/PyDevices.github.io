@@ -60,7 +60,7 @@
   "version": "0.1.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/jpegio",
-  "release": "https://github.com/PyDevices/jpegio/releases/tag/jpegio-v0.1.0",
+  "release": "https://github.com/PyDevices/omnipython-builds/releases/tag/jpegio-v0.1.0",
   "mpy": "6.3",
   "micropython": null,
   "archs": [
@@ -133,7 +133,7 @@
   "version": "0.1.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/pixelops",
-  "release": "https://github.com/PyDevices/pixelops/releases/tag/pixelops-v0.1.0",
+  "release": "https://github.com/PyDevices/omnipython-builds/releases/tag/pixelops-v0.1.0",
   "mpy": "6.3",
   "micropython": null,
   "archs": [
@@ -353,7 +353,7 @@
   "version": "0.1.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/tsmux",
-  "release": "https://github.com/PyDevices/tsmux/releases/tag/tsmux-v0.1.0",
+  "release": "https://github.com/PyDevices/omnipython-builds/releases/tag/tsmux-v0.1.0",
   "mpy": "6.3",
   "micropython": null,
   "archs": [

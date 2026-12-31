@@ -102,6 +102,20 @@ def native_of(entry_name):
     return {"mpy": mpy, "archs": list(archs), "deps": latest.get("deps", [])}
 
 
+def existing_release(name, ref, repo):
+    """Link the release the index installs from, wherever it still lives.
+
+    A module that has moved to its own repository but not yet published there
+    keeps its earlier release in omnipython-builds. With no release in
+    either place, link the source repository.
+    """
+    for where in dict.fromkeys((repo, "omnipython-builds")):
+        if get_json(f"https://api.github.com/repos/PyDevices/{where}/releases/tags/{ref}"):
+            return f"{ORG}/{where}/releases/tag/{ref}"
+    print(f"{name}: no release tagged {ref}; linking the source repository")
+    return f"{ORG}/{name}"
+
+
 def entry(name, summary, version, license_, source, release, repo, ref, installed,
           archs, mpy, micropython, deps, published_by, files=None):
     example, needs = example_of(repo, ref, name)
@@ -143,7 +157,7 @@ def main():
             pkg = dict(pkg, version=manifest["version"])
         else:
             ref = pins[name]["ref"]
-            release = f"{ORG}/{pins[name]['repository'].split('/')[1]}/releases/tag/{ref}"
+            release = existing_release(name, ref, pins[name]["repository"].split("/")[1])
             mp, files = None, None
         entries.append(entry(name, pkg["description"], pkg["version"], pkg["license"],
                              f"{ORG}/{name}", release, name, ref, f"omip.install(\"{name}\")",
