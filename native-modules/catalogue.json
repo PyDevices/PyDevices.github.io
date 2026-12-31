@@ -134,7 +134,32 @@
   "example": "# SPDX-FileCopyrightText: 2026 PyDevices\n#\n# SPDX-License-Identifier: MIT\n\"\"\"Speak a few sentences through the board's speaker.\n\nText to speech on the board itself, with no network: the SVOX Pico engine\nrenders 16 kHz speech, and the board's audio output plays it. The output is\nopened at 16 kHz because it doesn't resample. Each sentence prints how long it\ntook to say.\n\nNeeds: a board with PSRAM and a speaker or I2S amplifier, picotts built into\nthe firmware or installed as a native .mpy, a board config with an audio_out\nrole, and the en-US voice files (see the README for where they go). On\nCPython, install omnipython-desktop and omnipython-audiodsp for the engine and\nvoice.\n\nRun it:\n    mcuctl run picotts_simpletest.py\n\nTested on: LilyGO T-Embed (ESP32-S3, 8 MB PSRAM), MicroPython 1.30.0-preview.\n\"\"\"\n\nimport time\n\nimport board_peripherals\nimport picotts\nfrom audiodev import AudioFormat\nfrom multimer import ticks_diff, ticks_ms\n\n# Change these to match your setup.\nVOLUME = 0.6  # 0.0 to 1.0\nSENTENCES = (\n    \"Hello from Micro Python.\",\n    \"This is the S VOX Pico voice.\",\n    \"Doctor Smith read 1,234 pages on the 1st of May.\",\n)\n\n# Open the speaker at the engine's rate, 16 kHz mono.\naudio = board_peripherals.audio_out(AudioFormat(16000, 1, 16))\n\n# Load the engine and the voice (about 2.5 MB of PSRAM).\ntts = picotts.TTS(audio)\ntts.volume = VOLUME\n\n# Say each sentence and print how long it took.\nfor text in SENTENCES:\n    start = ticks_ms()\n    tts.say(text)\n    print(\"%s %.2f s\" % (text, ticks_diff(ticks_ms(), start) / 1000))\n    time.sleep(0.5)\n\ntts.deinit()",
   "needs": "a board with PSRAM and a speaker or I2S amplifier, picotts built into the firmware or installed as a native .mpy, a board config with an audio_out role, and the en-US voice files (see the README for where they go). On CPython, install omnipython-desktop and omnipython-audiodsp for the engine and voice.",
   "differences": null,
-  "tested_boards": [],
+  "tested_boards": [
+   {
+    "module": "picotts",
+    "board": "Waveshare ESP32-P4 Panel",
+    "config": "ESP32_GENERIC_P4-PRE_REV3_C6_WIFI",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_P4-PRE_REV3_C6_WIFI",
+    "version": "v0.2.1",
+    "arch": "rv32imc",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Rendered two sentences of speech; samples equal to the x64 build.",
+    "note": "Chip rev v1.3, 32 MB PSRAM. Installed with omip from the library index on stock firmware. Engine only. Playback untested because stock machine.I2S has no mck, which the Panel's ES8311 codec needs."
+   },
+   {
+    "module": "picotts",
+    "board": "Pimoroni Pico Plus 2 W",
+    "config": "WAVESHARE_RP2350B_CORE",
+    "firmware": "MicroPython v1.29.0, official WAVESHARE_RP2350B_CORE",
+    "version": "v0.2.1",
+    "arch": "armv7emsp",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Rendered two sentences of speech; samples equal to the x64 build.",
+    "note": "8 MB PSRAM. Installed with omip from the library index on stock firmware. Engine only. Playback untested: the board has no audio output, and the library index has no armv7emsp audiomixer."
+   }
+  ],
   "published_by": "release"
  },
  {
