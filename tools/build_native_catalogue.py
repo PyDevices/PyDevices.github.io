@@ -81,10 +81,16 @@ def example_of(repo, ref, name):
 
 
 def differences(repo, ref):
-    """First paragraph under a README heading about differences."""
+    """What a README section about differences says: a list of bullets or a paragraph."""
     text = get_text(f"{RAW}/{repo}/{ref}/README.md") or ""
-    m = re.search(r"^#+ [^\n]*differ[^\n]*\n+(.+?)(?:\n\s*\n|\Z)", text, re.S | re.M | re.I)
-    return " ".join(m.group(1).split()) if m else None
+    m = re.search(r"^#+ [^\n]*differ[^\n]*\n+(.+?)(?=^#|\Z)", text, re.S | re.M | re.I)
+    if not m:
+        return None
+    body = m.group(1).strip()
+    if re.match(r"[-*] ", body):
+        items = re.split(r"^[-*] ", body, flags=re.M)[1:]
+        return [" ".join(i.split()) for i in items]
+    return " ".join(body.split("\n\n")[0].split())
 
 
 def native_of(entry_name):
@@ -131,6 +137,7 @@ def main():
             archs = [a for a in archs if a in built]
             release = f"{ORG}/{name}/releases/tag/{manifest['tag']}"
             ref, mp = manifest["tag"], manifest["micropython"]
+            pkg = dict(pkg, version=manifest["version"])
         else:
             ref = pins[name]["ref"]
             release = f"{ORG}/{pins[name]['repository'].split('/')[1]}/releases/tag/{ref}"
@@ -211,7 +218,14 @@ def card(e):
     if e["needs"]:
         extras += f"<p><b>Needs:</b> {esc(e['needs'])}</p>"
     if e["differences"]:
-        extras += f"<p><b>Differs from the firmware build:</b> {esc(e['differences'])}</p>"
+        def code(t):
+            return re.sub(r"`([^`]+)`", r"<code>\1</code>", esc(t))
+        d = e["differences"]
+        if isinstance(d, list):
+            d = "<ul>" + "".join(f"<li>{code(i)}</li>" for i in d) + "</ul>"
+        else:
+            d = code(d)
+        extras += f"<p><b>Differs from the firmware build:</b></p>{d}" if d.startswith("<ul>") else f"<p><b>Differs from the firmware build:</b> {d}</p>"
     versions = f"v{esc(e['version'])}" + (f" &middot; .mpy {esc(e['mpy'])}" if e["mpy"] else "")
     if e["micropython"]:
         versions += f" &middot; MicroPython {esc(e['micropython'])}"

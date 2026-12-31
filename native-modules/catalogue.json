@@ -2,12 +2,12 @@
  {
   "name": "gifio",
   "summary": "Animated GIF reading and writing for RGB565 buffers, as a native module for stock MicroPython; import as gifio",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "MIT",
   "source": "https://github.com/PyDevices/gifio",
-  "release": "https://github.com/PyDevices/gifio/releases/tag/gifio-v0.1.1",
+  "release": "https://github.com/PyDevices/gifio/releases/tag/v0.2.0",
   "mpy": "6.3",
-  "micropython": null,
+  "micropython": "v1.29.0",
   "archs": [
    {
     "arch": "x64",
@@ -39,9 +39,20 @@
   "omip": "omip.install(\"gifio\")",
   "example": "# SPDX-FileCopyrightText: 2026 Brad Barnett\n#\n# SPDX-License-Identifier: MIT\n\"\"\"Write a short animated GIF, then play it back.\n\nDraws a white bar that steps across a blue background, one frame per\nstep, and saves the frames with ``gifio.GifWriter``. Then it opens the\nfile with ``gifio.OnDiskGif``, plays every frame and checks each one\nagainst what was drawn. A GIF from GifWriter has 128 colours, so the\npicture uses ones that come back exactly.\n\nNeeds: a MicroPython firmware built with gifio, or ``gifio.mpy`` on a stock\none.\n\nRun it:\n\n    mpremote run gifio_simpletest.py\n    mpremote cp :bar.gif .\n\nTested on: the MicroPython unix port, with gifio built in, and an\nESP32-P4-WIFI6-DEV-KIT.\n\"\"\"\n\nimport gifio\n\n# Change these to match your setup.\nWIDTH = 64\nHEIGHT = 32\nFRAMES = 8\nDELAY = 0.1  # seconds each frame stays up\nFILENAME = \"bar.gif\"\n\n# RGB565 colours.\nBLUE = 0x001F\nWHITE = 0xFFFF\n\n\ndef draw(step):\n    \"\"\"Return one frame: a white bar at its place for this step.\"\"\"\n    picture = bytearray(WIDTH * HEIGHT * 2)\n    bar = WIDTH // FRAMES\n    for y in range(HEIGHT):\n        for x in range(WIDTH):\n            color = WHITE if step * bar <= x < (step + 1) * bar else BLUE\n            i = (y * WIDTH + x) * 2\n            picture[i] = color & 0xFF\n            picture[i + 1] = color >> 8\n    return picture\n\n\n# Write the animation. Leaving the with block finishes the file.\nframes = [draw(step) for step in range(FRAMES)]\nwith gifio.GifWriter(FILENAME, WIDTH, HEIGHT, gifio.RGB565) as writer:\n    for picture in frames:\n        writer.add_frame(picture, DELAY)\nprint(\"Wrote %d frames to %s\" % (FRAMES, FILENAME))\n\n# Play it back. next_frame() draws the next frame into gif.bitmap, the\n# same RGB565 buffer every time, and returns how long to show it.\nwith gifio.OnDiskGif(FILENAME) as gif:\n    print(\"Opened %dx%d, %d frames, %.1f s\" % (gif.width, gif.height, gif.frame_count, gif.duration))\n    matched = 0\n    for picture in frames:\n        delay = gif.next_frame()\n        if gif.bitmap == picture and abs(delay - DELAY) < 0.001:\n            matched += 1\n\nif matched == FRAMES:\n    print(\"Played %d frames, every pixel matches\" % matched)\nelse:\n    print(\"Played %d frames, but only %d match\" % (FRAMES, matched))",
   "needs": "a MicroPython firmware built with gifio, or gifio.mpy on a stock one.",
-  "differences": null,
+  "differences": [
+   "`bitmap` is a `bytearray` of native-order RGB565, not a `displayio.Bitmap`. CircuitPython's default bitmap holds the same colours byte-swapped.",
+   "`palette` is always `None`, and there is no `use_palette` argument.",
+   "CircuitPython keeps its own `gifio`: this module is for MicroPython, and nothing here describes that one.",
+   "`OnDiskGif` takes a path or an open file. Frames that ask to be removed to the background or restored are, which CircuitPython leaves in place, and each pass starts on an empty canvas.",
+   "`frame_count`, `duration`, `min_delay` and `max_delay` use the delays `next_frame()` returns, so they add up.",
+   "A truncated or corrupt file raises `ValueError` where CircuitPython plays what it can.",
+   "`colorspace` is one of the constants above, not a `displayio.Colorspace`.",
+   "A `BGR565` frame is written with each colour in its own channel.",
+   "`add_frame()` rounds `delay` to the nearest hundredth, not down, and writes straight to the file where CircuitPython buffers a whole frame.",
+   "`GifWriter` takes a path as well as an open file."
+  ],
   "tested_boards": [],
-  "published_by": "library index"
+  "published_by": "release"
  },
  {
   "name": "jpegio",
