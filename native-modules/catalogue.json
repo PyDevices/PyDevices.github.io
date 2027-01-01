@@ -122,6 +122,17 @@
     "result": "fail",
     "ran": "Writing to a file by an eight-character name raised OSError: stream operation not supported. The same file given with its /flash/ path, a longer string, worked: the short name was misread, not the folder.",
     "note": "omip installs nothing on this board: its firmware uses object representation C and no armv7emdp build is published, so the armv7emsp file was copied by hand. Every published build assumes object representation A. On this firmware a str of ten characters or fewer can be misread, so any call that takes a short string may fail."
+   },
+   {
+    "module": "gifio",
+    "board": "Wireless-Tag WT32-SC01 Plus",
+    "config": "wt32sc01-plus",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Wrote and read back an 8-frame 64x32 GIF (17,249 B); every pixel matched, and it played on the panel."
    }
   ],
   "published_by": "release"
@@ -238,6 +249,17 @@
     "result": "pass",
     "ran": "Decoded red, green, blue and white quadrants and a 1/4 scale; an encode and decode round trip was within 1 of 31 per channel (1,064 B JPEG).",
     "note": "omip installs nothing on this board: its firmware uses object representation C and no armv7emdp build is published, so the armv7emsp file was copied by hand. Every published build assumes object representation A. On this firmware a str of ten characters or fewer can be misread, so any call that takes a short string may fail."
+   },
+   {
+    "module": "jpegio",
+    "board": "Wireless-Tag WT32-SC01 Plus",
+    "config": "wt32sc01-plus",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Decoded red, green, blue and white quadrants and a 1/4 scale; an encode and decode round trip was within 1 of 31 per channel; drawn on the panel."
    }
   ],
   "published_by": "release"
@@ -350,6 +372,18 @@
     "result": "pass",
     "ran": "Rendered two sentences of speech; samples equal to the x64 build.",
     "note": "Voice files under /flash, since / isn't writable. omip installs nothing on this board: its firmware uses object representation C and no armv7emdp build is published, so the armv7emsp file was copied by hand. Every published build assumes object representation A. On this firmware a str of ten characters or fewer can be misread, so any call that takes a short string may fail."
+   },
+   {
+    "module": "picotts",
+    "board": "Wireless-Tag WT32-SC01 Plus",
+    "config": "wt32sc01-plus",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.1",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "fail",
+    "ran": "Import raised MemoryError allocating 144,880 bytes.",
+    "note": "The xtensawin engine needs one free block of executable memory that size; this firmware's largest is 81,920 B (253,112 B total, 132,312 B free), with Wi-Fi off too."
    }
   ],
   "published_by": "release"
@@ -463,6 +497,17 @@
     "result": "pass",
     "ran": "Scaled 4x2 to 8x4 and rotated 90 degrees exactly; mirror and RGB565 to BGR888 and GS8 conversion correct; fill raises OSError off the P4, as documented.",
     "note": "omip installs nothing on this board: its firmware uses object representation C and no armv7emdp build is published, so the armv7emsp file was copied by hand. Every published build assumes object representation A. On this firmware a str of ten characters or fewer can be misread, so any call that takes a short string may fail."
+   },
+   {
+    "module": "pixelops",
+    "board": "Wireless-Tag WT32-SC01 Plus",
+    "config": "wt32sc01-plus",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Scaled 4x2 to 8x4 and rotated 90 degrees exactly; mirror and RGB565 to BGR888 and GS8 conversion correct; fill raises OSError off the P4, as documented."
    }
   ],
   "published_by": "release"
@@ -576,6 +621,17 @@
     "result": "fail",
     "ran": "Round-tripped a 120x80 image exactly from bytes, but open('s.png') raised ValueError: not a PNG. A long path opens.",
     "note": "omip installs nothing on this board: its firmware uses object representation C and no armv7emdp build is published, so the armv7emsp file was copied by hand. Every published build assumes object representation A. On this firmware a str of ten characters or fewer can be misread, so any call that takes a short string may fail."
+   },
+   {
+    "module": "pngio",
+    "board": "Wireless-Tag WT32-SC01 Plus",
+    "config": "wt32sc01-plus",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Round-tripped a 120x80 image exactly (768 B PNG); a Pillow-made PNG and GS8 decoded correctly; drawn on the panel."
    }
   ],
   "published_by": "release"
@@ -692,6 +748,17 @@
     "result": "fail",
     "ran": "Import raised ImportError: \"pymunk.mpy needs object representation A\".",
     "note": "omip installs nothing on this board: its firmware uses object representation C and no armv7emdp build is published, so the armv7emsp file was copied by hand. Every published build assumes object representation A. On this firmware a str of ten characters or fewer can be misread, so any call that takes a short string may fail."
+   },
+   {
+    "module": "pymunk",
+    "board": "Wireless-Tag WT32-SC01 Plus",
+    "config": "wt32sc01-plus",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "A ball came to rest at y=189.1 (expected 189), six boxes settled and a pendulum swung; 600 steps took 43 ms; drawn on the panel."
    }
   ],
   "published_by": "release"
@@ -805,6 +872,17 @@
     "result": "fail",
     "ran": "Import raised ImportError: \"qrio.mpy needs object representation A\".",
     "note": "omip installs nothing on this board: its firmware uses object representation C and no armv7emdp build is published, so the armv7emsp file was copied by hand. Every published build assumes object representation A. On this firmware a str of ten characters or fewer can be misread, so any call that takes a short string may fail."
+   },
+   {
+    "module": "qrio",
+    "board": "Wireless-Tag WT32-SC01 Plus",
+    "config": "wt32sc01-plus",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Decoded seven codes (numeric, alphanumeric, URL, Wi-Fi, UTF-8, binary, version 17) with their payloads and corners; a Wi-Fi code drawn on the panel."
    }
   ],
   "published_by": "release"
@@ -921,6 +999,17 @@
     "result": "pass",
     "ran": "Rendered a rectangle exactly and a heart at 16 and 32 px with symmetric coverage; rotated boxes had the right sizes.",
     "note": "omip installs nothing on this board: its firmware uses object representation C and no armv7emdp build is published, so the armv7emsp file was copied by hand. Every published build assumes object representation A. On this firmware a str of ten characters or fewer can be misread, so any call that takes a short string may fail."
+   },
+   {
+    "module": "svgio",
+    "board": "Wireless-Tag WT32-SC01 Plus",
+    "config": "wt32sc01-plus",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.1",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Rendered a rectangle exactly and a heart at 16 and 32 px with symmetric coverage; rotated boxes had the right sizes; drawn on the panel."
    }
   ],
   "published_by": "release"
@@ -1034,6 +1123,17 @@
     "result": "pass",
     "ran": "Muxed 90 access units into two segments with a playlist, byte for byte the same as on the Pico Plus 2 W. Live H.264 encoding is not available on stock firmware.",
     "note": "Output under /flash, since / isn't writable. omip installs nothing on this board: its firmware uses object representation C and no armv7emdp build is published, so the armv7emsp file was copied by hand. Every published build assumes object representation A. On this firmware a str of ten characters or fewer can be misread, so any call that takes a short string may fail."
+   },
+   {
+    "module": "tsmux",
+    "board": "Wireless-Tag WT32-SC01 Plus",
+    "config": "wt32sc01-plus",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Muxed 90 access units into two segments with a playlist. Live H.264 encoding is not available on stock firmware."
    }
   ],
   "published_by": "release"
@@ -1149,6 +1249,17 @@
     "result": "fail",
     "ran": "Rendering the gear glyph by code point passed, but glyph(\"A\") raised TypeError: expected one character or a codepoint.",
     "note": "omip installs nothing on this board: its firmware uses object representation C and no armv7emdp build is published, so the armv7emsp file was copied by hand. Every published build assumes object representation A. On this firmware a str of ten characters or fewer can be misread, so any call that takes a short string may fail."
+   },
+   {
+    "module": "ttfio",
+    "board": "Wireless-Tag WT32-SC01 Plus",
+    "config": "wt32sc01-plus",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.1",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Rendered the gear glyph at 20 px (16x16, 131 ink pixels) with the expected metrics; buffer render identical; drawn on the panel."
    }
   ],
   "published_by": "release"
