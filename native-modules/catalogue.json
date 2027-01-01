@@ -133,6 +133,17 @@
     "date": "2026-12-31",
     "result": "pass",
     "ran": "Wrote and read back an 8-frame 64x32 GIF (17,249 B); every pixel matched, and it played on the panel."
+   },
+   {
+    "module": "gifio",
+    "board": "Hosyond ESP32-S3 2.8\" display",
+    "config": "hosyond_esp32s3_2_8_ili9341_ft6336",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3-SPIRAM_OCT",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Wrote and read back an 8-frame 64x32 GIF (17,249 B); every pixel matched, and it played on the panel."
    }
   ],
   "published_by": "release"
@@ -255,6 +266,17 @@
     "board": "Wireless-Tag WT32-SC01 Plus",
     "config": "wt32sc01-plus",
     "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Decoded red, green, blue and white quadrants and a 1/4 scale; an encode and decode round trip was within 1 of 31 per channel; drawn on the panel."
+   },
+   {
+    "module": "jpegio",
+    "board": "Hosyond ESP32-S3 2.8\" display",
+    "config": "hosyond_esp32s3_2_8_ili9341_ft6336",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3-SPIRAM_OCT",
     "version": "v0.2.0",
     "arch": "xtensawin",
     "date": "2026-12-31",
@@ -384,6 +406,18 @@
     "result": "fail",
     "ran": "Import raised MemoryError allocating 144,880 bytes.",
     "note": "The xtensawin engine needs one free block of executable memory that size; this firmware's largest is 81,920 B (253,112 B total, 132,312 B free), with Wi-Fi off too."
+   },
+   {
+    "module": "picotts",
+    "board": "Hosyond ESP32-S3 2.8\" display",
+    "config": "hosyond_esp32s3_2_8_ili9341_ft6336",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3-SPIRAM_OCT",
+    "version": "v0.2.1",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "fail",
+    "ran": "Import raised MemoryError allocating 144,880 bytes.",
+    "note": "The xtensawin engine needs one free block of executable memory that size; this firmware's largest is 69,632 B (249,784 B total, 118,196 B free). The board's 8 MB of PSRAM isn't involved."
    }
   ],
   "published_by": "release"
@@ -508,6 +542,17 @@
     "date": "2026-12-31",
     "result": "pass",
     "ran": "Scaled 4x2 to 8x4 and rotated 90 degrees exactly; mirror and RGB565 to BGR888 and GS8 conversion correct; fill raises OSError off the P4, as documented."
+   },
+   {
+    "module": "pixelops",
+    "board": "Hosyond ESP32-S3 2.8\" display",
+    "config": "hosyond_esp32s3_2_8_ili9341_ft6336",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3-SPIRAM_OCT",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Scaled 4x2 to 8x4 and rotated 90 degrees exactly; mirror and RGB565 to BGR888 and GS8 conversion correct; fill raises OSError off the P4, as documented."
    }
   ],
   "published_by": "release"
@@ -627,6 +672,17 @@
     "board": "Wireless-Tag WT32-SC01 Plus",
     "config": "wt32sc01-plus",
     "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Round-tripped a 120x80 image exactly (768 B PNG); a Pillow-made PNG and GS8 decoded correctly; drawn on the panel."
+   },
+   {
+    "module": "pngio",
+    "board": "Hosyond ESP32-S3 2.8\" display",
+    "config": "hosyond_esp32s3_2_8_ili9341_ft6336",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3-SPIRAM_OCT",
     "version": "v0.2.0",
     "arch": "xtensawin",
     "date": "2026-12-31",
@@ -759,6 +815,18 @@
     "date": "2026-12-31",
     "result": "pass",
     "ran": "A ball came to rest at y=189.1 (expected 189), six boxes settled and a pendulum swung; 600 steps took 43 ms; drawn on the panel."
+   },
+   {
+    "module": "pymunk",
+    "board": "Hosyond ESP32-S3 2.8\" display",
+    "config": "hosyond_esp32s3_2_8_ili9341_ft6336",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3-SPIRAM_OCT",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "A ball came to rest at y=189.1 (expected 189), six boxes settled and a pendulum swung; 600 steps took 32 ms; drawn on the panel.",
+    "note": "Fits only when executable memory is fresh: it passed after a hard reset, but one run after a soft reset raised MemoryError allocating 46,200 bytes, with the largest free block 69,632 B."
    }
   ],
   "published_by": "release"
@@ -878,6 +946,17 @@
     "board": "Wireless-Tag WT32-SC01 Plus",
     "config": "wt32sc01-plus",
     "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Decoded seven codes (numeric, alphanumeric, URL, Wi-Fi, UTF-8, binary, version 17) with their payloads and corners; a Wi-Fi code drawn on the panel."
+   },
+   {
+    "module": "qrio",
+    "board": "Hosyond ESP32-S3 2.8\" display",
+    "config": "hosyond_esp32s3_2_8_ili9341_ft6336",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3-SPIRAM_OCT",
     "version": "v0.2.0",
     "arch": "xtensawin",
     "date": "2026-12-31",
@@ -1010,6 +1089,17 @@
     "date": "2026-12-31",
     "result": "pass",
     "ran": "Rendered a rectangle exactly and a heart at 16 and 32 px with symmetric coverage; rotated boxes had the right sizes; drawn on the panel."
+   },
+   {
+    "module": "svgio",
+    "board": "Hosyond ESP32-S3 2.8\" display",
+    "config": "hosyond_esp32s3_2_8_ili9341_ft6336",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3-SPIRAM_OCT",
+    "version": "v0.2.1",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Rendered a rectangle exactly and a heart at 16 and 32 px with symmetric coverage; rotated boxes had the right sizes; drawn on the panel."
    }
   ],
   "published_by": "release"
@@ -1134,6 +1224,17 @@
     "date": "2026-12-31",
     "result": "pass",
     "ran": "Muxed 90 access units into two segments with a playlist. Live H.264 encoding is not available on stock firmware."
+   },
+   {
+    "module": "tsmux",
+    "board": "Hosyond ESP32-S3 2.8\" display",
+    "config": "hosyond_esp32s3_2_8_ili9341_ft6336",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3-SPIRAM_OCT",
+    "version": "v0.2.0",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Muxed 90 access units into two segments with a playlist; ffprobe read both as 160x96 H.264 at 30 fps. Live H.264 encoding is not available on stock firmware."
    }
   ],
   "published_by": "release"
@@ -1255,6 +1356,17 @@
     "board": "Wireless-Tag WT32-SC01 Plus",
     "config": "wt32sc01-plus",
     "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3",
+    "version": "v0.2.1",
+    "arch": "xtensawin",
+    "date": "2026-12-31",
+    "result": "pass",
+    "ran": "Rendered the gear glyph at 20 px (16x16, 131 ink pixels) with the expected metrics; buffer render identical; drawn on the panel."
+   },
+   {
+    "module": "ttfio",
+    "board": "Hosyond ESP32-S3 2.8\" display",
+    "config": "hosyond_esp32s3_2_8_ili9341_ft6336",
+    "firmware": "MicroPython v1.29.0, official ESP32_GENERIC_S3-SPIRAM_OCT",
     "version": "v0.2.1",
     "arch": "xtensawin",
     "date": "2026-12-31",
