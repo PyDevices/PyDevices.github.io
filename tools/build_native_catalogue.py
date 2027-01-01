@@ -242,10 +242,12 @@ def main():
 
     pyg = index.get("pygraphics")
     if pyg:
+        # A package with native builds for some architectures and pure Python for the rest.
+        native = native_of("pygraphics") or {"archs": [], "mpy": None}
         entries.append(entry("pygraphics", pyg["description"], pyg["version"], pyg["license"],
                              f"{ORG}/pygraphics", f"{ORG}/pygraphics/releases/tag/{pins['pygraphics']['ref']}",
                              "pygraphics", pins["pygraphics"]["ref"], "omip.install(\"pygraphics\")",
-                             [], None, None, [], "library index"))
+                             native["archs"], native["mpy"], None, [], "library index"))
         entries[-1]["pure_python"] = True
 
     add_tested_boards(entries)
@@ -303,9 +305,17 @@ def inline(text):
 def card(e):
     """One module: what a reader needs to choose it is shown, the rest opens."""
     esc = html.escape
-    if e.get("pure_python"):
+    if e.get("pure_python") and not e["archs"]:
         archs = "Pure Python: one set of files for every board"
         builds = ""
+    elif e.get("pure_python"):
+        archs = ("Builds: " + " &middot; ".join(f"<code>{esc(a['arch'])}</code>" for a in e["archs"])
+                 + " &middot; pure Python for other boards")
+        rows = "".join(f"<li><code>{esc(a['arch'])}</code> <span>{esc(a['boards'])}</span></li>"
+                       for a in e["archs"])
+        builds = ("<details><summary>Builds</summary><p>omip installs the package with native parts for these "
+                  "architectures, and the pure Python package on any other board. These are published files, "
+                  f"not a claim that a board was tested.</p><ul class=\"archs\">{rows}</ul></details>")
     elif e["archs"]:
         archs = "Builds: " + " &middot; ".join(f"<code>{esc(a['arch'])}</code>" for a in e["archs"])
         rows = "".join(f"<li><code>{esc(a['arch'])}</code> <span>{esc(a['boards'])}</span></li>"
